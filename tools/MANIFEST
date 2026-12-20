@@ -1,0 +1,52 @@
+Third-party inputs. None are committed; setup_toolchain.sh and build_gxemul.sh
+fetch them into tools/cache/ (git-ignored).
+
+mipsel cross toolchain (GCC 13.3, binutils 2.42), Ubuntu noble debs, GPL-3
+  http://archive.ubuntu.com/ubuntu/pool/universe/{b/binutils-mipsen,g/gcc-13-cross-mipsen}/
+  binutils-mipsel-linux-gnu      2.42-2ubuntu1cross5
+  gcc-13-mipsel-linux-gnu        13.3.0-6ubuntu2~24.04cross1
+  cpp-13-mipsel-linux-gnu        13.3.0-6ubuntu2~24.04cross1
+  gcc-13-mipsel-linux-gnu-base   13.3.0-6ubuntu2~24.04cross1
+  libgcc-13-dev-mipsel-cross     13.3.0-6ubuntu2~24.04cross1
+  sha256 sums in setup_toolchain.sh
+
+Berkeley SoftFloat 3e, BSD-3 (linked into r3kiss and the tb/fpu reference)
+  https://github.com/ucb-bar/berkeley-softfloat-3.git
+  7ba7965422693f5f45b41378481f25916673d3b1, specialization 8086-SSE
+  Both set softfloat_detectTininess = tininess_beforeRounding.
+
+GXemul, rpajarola fork (release 1.0.36), BSD-3
+  https://github.com/rpajarola/gxemul.git
+  05353ccd210b602295758abfb6179bd9ede29eb0
+  local patch: patches/gxemul-r3ktest.patch (md5 0b665d605871ede84eabe8bd4f06e7c0)
+    r3ktest bare-metal machine, GXEMUL_R3KTRACE step trace, GXEMUL_ICOUNT_HZ,
+    R3000 DIV results, IBE on fetch, RFE keeps KUo/IEo, MFC0/MTC0 CpU in user mode
+
+MAME 0.289 snap (mame_xcheck.sh only; not fetched by script)
+
+Derived code in this repo
+  tools/iss (r3kiss): original; cache/TLB/exception semantics follow MAME
+    mips1.cpp (BSD-3, Patrick Mackinlay et al.)
+  tb/cpu random tests: generators ported from aoR3000 sim/tester
+    (Aleksander Osman, BSD-2), b459a23
+  rtl/cpu: rewrite guided by PSX_MiSTer rtl/cpu.vhd (Robert Peip, GPL-2+),
+    cd17b5a: pipeline skeleton, global stall, forwarding, exception commit
+  tb/hx/sfb_ref.h: SFB model derived from GXemul src/devices/dev_sfb.c
+    (rpajarola fork 05353ccd, Anders Gavare, BSD-3; notice kept in the file)
+  rtl/tc/hx/hx_bt459.sv: adapted from DEC_VXT_MiSTer (https://github.com/kdedon/DEC_VXT_MiSTer) rtl/vxt/vxt_bt459.v
+    (1af4782, GPL-3.0-or-later)
+  rtl/fit/net_ring.sv: after DEC_VXT_MiSTer rtl/vxt/vxt_netring.v (f937de7,
+    GPL-3.0-or-later)
+  rtl/kmin/kmin_kbd401.sv: adapted from DEC_VXT_MiSTer rtl/vxt/vxt_kbd401.v
+    (bd315a2, GPL-3.0-or-later); tb/kmin/tb_kbd401.sv from its bench
+    sim/vxt/lk401fw/tb_kbd401.sv (bd315a2)
+  rtl/kmin/kmin_vsxxx.sv, kmin_serline.sv: adapted from DEC_VXT_MiSTer (https://github.com/kdedon/DEC_VXT_MiSTer)
+    (f937de7) rtl/vxt/vxt_dmouse.v (617ce92), vxt_ser.v (49e9738);
+    BSD-2-Clause in those files' headers, GPL-3 for the project. Same
+    protocol behaviour, rewritten to this repo's style (sync active-low
+    reset, split blocks, one driver per register); local change: the
+    mouse's self-test ID byte is 02 (VSXXX-AA, as GXemul's, which the
+    KN02-BA ROM's 3/misc/mouse accepts) where the VXT sends 12. (The LK401
+    model, kmin_lk401.sv from vxt_lk401.v, is gone: the keyboard is DEC's
+    8051 and ROM, kmin_kbd401.) tb/kmin/tb_kbdmouse.sv is new, along the
+    lines of the VXT bench sim/vxt/dmouse/tb_dmouse.sv.

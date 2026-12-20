@@ -1,0 +1,8 @@
+`verilator_config
+// Vendored Z8030 channel (one marked local change, see rtl/vendor/MANIFEST.txt).
+lint_off -file "*/rtl/vendor/k8000/*"
+// Vendored LK401 (8051, matrix, key map), byte-identical.
+lint_off -file "*/rtl/vendor/lk401/*"
+// Vendored SDRAM controller (patched for simulation) and its DDR cell model.
+lint_off -file "*/tb/kmin/obj_gen/sdram.sv"
+lint_off -file "*/tb/common/*"

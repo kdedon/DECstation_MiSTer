@@ -1,0 +1,274 @@
+diff -ruN a/pgms/multi.sh b/pgms/multi.sh
+--- a/pgms/multi.sh	2026-12-15 23:27:25.377522182 -0600
++++ b/pgms/multi.sh	2026-12-15 23:27:25.380522154 -0600
+@@ -16,17 +16,18 @@
+ ID="@(#)multi.sh:3.4 -- 5/15/91 19:30:24";
+ instance=1
+ sort_src=sort.src
+-work_factor=${MULTI_SH_WORK_FACTOR:-1}
++work_factor=${MULTI_SH_WORK_FACTOR-1}
+ if [ $work_factor -gt 1 ]; then
+ 	inputs=
+-	for i in $(seq $work_factor); do inputs="$inputs $sort_src"; done
++	i=0
++	while [ $i -lt $work_factor ]; do inputs="$inputs $sort_src"; i=`expr $i + 1`; done
+ 	cat $inputs > sort.src-alt.$$
+ 	sort_src=sort.src-alt.$$
+ fi
+ 
+ while [ $instance -le $1 ]; do
+ 	/bin/sh "$UB_BINDIR/tst.sh" $sort_src &
+-	instance=$(($instance + 1))
++	instance=`expr $instance + 1`
+ done
+ wait
+ 
+diff -ruN a/pgms/tst.sh b/pgms/tst.sh
+--- a/pgms/tst.sh	2026-12-15 23:27:25.377522182 -0600
++++ b/pgms/tst.sh	2026-12-15 23:27:25.380522154 -0600
+@@ -15,6 +15,6 @@
+ ###############################################################################
+ ID="@(#)tst.sh:3.4 -- 5/15/91 19:30:24";
+ sort > sort.$$ < $1
+-od sort.$$ | sort -n -k 1 > od.$$
++od sort.$$ | sort -n > od.$$
+ grep the sort.$$ | tee grep.$$ | wc > wc.$$
+ rm sort.$$ grep.$$ od.$$ wc.$$
+diff -ruN a/portable/Makefile.ultrix b/portable/Makefile.ultrix
+--- a/portable/Makefile.ultrix	1969-12-31 18:00:00.000000000 -0600
++++ b/portable/Makefile.ultrix	2026-12-15 23:27:25.380522154 -0600
+@@ -0,0 +1,128 @@
++# UnixBench - makefile for ULTRIX 4.x on MIPS (DECstation), with DEC's cc.
++#
++#   make -f Makefile.ultrix         ultrix/ubench (dhry2reg, whetstone,
++#                                   arith, hanoi in one binary) and
++#                                   ultrix/ubrun with the stock programs
++#   make -f Makefile.ultrix ubench  only ultrix/ubench
++#   make -f Makefile.ultrix sys     only ultrix/ubrun and the stock programs
++#   make -f Makefile.ultrix clean
++#
++# Everything lands in ultrix/, which can be moved as a whole.  Ultrix has
++# no Perl, so ubrun stands in for Run.  Quote the flags with any results.
++
++CC = cc
++
++# -O2 is the global optimizer; -O3 would merge dhry_1 and dhry_2, which
++# Dhrystone's rules forbid.  -Olimit lets uopt optimize Whetstone's and
++# Dhrystone's big routines.  Do not add -float: it makes float constants
++# single precision.
++CFLAGS = -O2 -Olimit 3000
++LIBS   = -lm
++
++# Ultrix cc in its default (K&R) mode ignores indented # directives, which
++# whets.c has; -std (ANSI with extensions) accepts them.  Ultrix has no
++# ssize_t, which context1.c uses.
++WHETFLAGS = -std
++CTX1FLAGS = -Dssize_t=int
++
++# dumb_stuff() in the arith tests ignores its input; MIPS cc -O2 does not
++# inline it, so the divides stay.
++ARITHFLAGS =
++
++DHRYFLAGS = -DTIME -DREG=register
++SRC  = ../src
++PGMS = ../pgms
++TESTDIR = ../testdir
++OUT  = ultrix
++O    = obj-ultrix
++
++HDRS = ubench.h plat.h t_arith.h $(SRC)/dhry.h
++OBJS = $(O)/ubench.o $(O)/plat_psx.o $(O)/t_dhry.o $(O)/dhry_2.o \
++       $(O)/t_whets.o $(O)/t_arith.o $(O)/t_hanoi.o
++
++SYSPROGS = $(OUT)/ubrun $(OUT)/dhry2reg $(OUT)/whetstone-double \
++           $(OUT)/execl $(OUT)/fstime $(OUT)/pipe $(OUT)/context1 \
++           $(OUT)/spawn $(OUT)/looper $(OUT)/syscall \
++           $(OUT)/multi.sh $(OUT)/tst.sh $(OUT)/sort.src
++
++all: ubench sys
++
++ubench: $(O) $(OUT) $(OUT)/ubench
++
++sys: $(OUT) $(SYSPROGS)
++
++$(O):
++	mkdir $(O)
++
++$(OUT):
++	mkdir $(OUT)
++
++$(OUT)/ubench: $(OBJS)
++	$(CC) -o $@ $(OBJS) $(LIBS)
++
++$(O)/ubench.o: ubench.c $(HDRS)
++	$(CC) $(CFLAGS) -c ubench.c -o $@
++
++$(O)/plat_psx.o: plat_psx.c plat.h
++	$(CC) $(CFLAGS) -c plat_psx.c -o $@
++
++$(O)/t_dhry.o: t_dhry.c $(HDRS)
++	$(CC) $(CFLAGS) $(DHRYFLAGS) -c t_dhry.c -o $@
++
++$(O)/dhry_2.o: $(SRC)/dhry_2.c $(HDRS)
++	$(CC) $(CFLAGS) $(DHRYFLAGS) -c $(SRC)/dhry_2.c -o $@
++
++$(O)/t_whets.o: t_whets.c $(SRC)/whets.c $(HDRS)
++	$(CC) $(CFLAGS) $(WHETFLAGS) -c t_whets.c -o $@
++
++$(O)/t_arith.o: t_arith.c $(HDRS)
++	$(CC) $(CFLAGS) $(ARITHFLAGS) -c t_arith.c -o $@
++
++$(O)/t_hanoi.o: t_hanoi.c $(HDRS)
++	$(CC) $(CFLAGS) -c t_hanoi.c -o $@
++
++SYSCC = $(CC) $(CFLAGS) -I$(SRC) -DTIME
++
++$(OUT)/ubrun: ubrun.c
++	$(CC) $(CFLAGS) -o $@ ubrun.c -lm
++
++$(OUT)/dhry2reg: $(SRC)/dhry_1.c $(SRC)/dhry_2.c $(SRC)/dhry.h
++	$(SYSCC) -DHZ=100 -DREG=register -o $@ $(SRC)/dhry_1.c $(SRC)/dhry_2.c
++
++$(OUT)/whetstone-double: $(SRC)/whets.c
++	$(SYSCC) $(WHETFLAGS) -DDP -DGTODay -DUNIXBENCH -o $@ $(SRC)/whets.c -lm
++
++$(OUT)/execl: $(SRC)/execl.c $(SRC)/big.c
++	$(SYSCC) -o $@ $(SRC)/execl.c
++
++$(OUT)/fstime: $(SRC)/fstime.c
++	$(SYSCC) -o $@ $(SRC)/fstime.c
++
++$(OUT)/pipe: $(SRC)/pipe.c $(SRC)/timeit.c
++	$(SYSCC) -o $@ $(SRC)/pipe.c
++
++$(OUT)/context1: $(SRC)/context1.c $(SRC)/timeit.c
++	$(SYSCC) $(CTX1FLAGS) -o $@ $(SRC)/context1.c
++
++$(OUT)/spawn: $(SRC)/spawn.c $(SRC)/timeit.c
++	$(SYSCC) -o $@ $(SRC)/spawn.c
++
++$(OUT)/looper: $(SRC)/looper.c $(SRC)/timeit.c
++	$(SYSCC) -o $@ $(SRC)/looper.c
++
++$(OUT)/syscall: $(SRC)/syscall.c $(SRC)/timeit.c
++	$(SYSCC) -o $@ $(SRC)/syscall.c
++
++$(OUT)/multi.sh: $(PGMS)/multi.sh
++	cp $(PGMS)/multi.sh $@
++	chmod 755 $@
++
++$(OUT)/tst.sh: $(PGMS)/tst.sh
++	cp $(PGMS)/tst.sh $@
++	chmod 755 $@
++
++$(OUT)/sort.src: $(TESTDIR)/sort.src
++	cp $(TESTDIR)/sort.src $@
++
++clean:
++	rm -rf $(O) $(OUT)
+diff -ruN a/ref.sum b/ref.sum
+--- a/ref.sum	1969-12-31 18:00:00.000000000 -0600
++++ b/ref.sum	2026-12-15 23:27:25.381522145 -0600
+@@ -0,0 +1,7 @@
++portable/obj-ultrix/dhry_2.o 52976     3
++portable/obj-ultrix/plat_psx.o 30789     4
++portable/obj-ultrix/t_arith.o 11180     8
++portable/obj-ultrix/t_dhry.o 45644     5
++portable/obj-ultrix/t_hanoi.o 12175     2
++portable/obj-ultrix/t_whets.o 62152    15
++portable/obj-ultrix/ubench.o 48767    10
+diff -ruN a/run-ub.sh b/run-ub.sh
+--- a/run-ub.sh	1969-12-31 18:00:00.000000000 -0600
++++ b/run-ub.sh	2026-12-15 23:27:25.381522145 -0600
+@@ -0,0 +1,91 @@
++#!/bin/sh5
++# UnixBench on ULTRIX 4.x (no Perl): build, benchmark and stress loops.
++# ULTRIX /bin/sh has no shell functions; this script needs sh5.
++#
++#   sh5 run-ub.sh build         build portable/ultrix/ and check the objects
++#                              against ref.sum (made under gxemul)
++#   sh5 run-ub.sh quick         smoke test, about 3 minutes
++#   sh5 run-ub.sh cpu           CPU tests only (ubench), about 7 minutes
++#   sh5 run-ub.sh full          ubench, then all 12 index tests (ubrun),
++#                              about 30 minutes
++#   sh5 run-ub.sh stress N      N rounds of: rebuild and compare the objects,
++#                              ubench, ubrun -i 3
++#
++# Everything is appended to results/ub.log.  Lines with "wrong answer",
++# "FAILED", "MISMATCH" or "status" mean a test went wrong.
++
++D=`pwd`
++B=$D/portable/ultrix
++LOG=$D/results/ub.log
++[ -d $D/results ] || mkdir $D/results
++
++say() {
++	echo "$*" | tee -a $LOG
++}
++
++build() {
++	(cd portable && make -f Makefile.ultrix) >> $LOG 2>&1 || { say "BUILD FAILED"; exit 1; }
++	sums > $D/results/build.sum
++	if [ -f $D/ref.sum ]; then
++		if cmp -s $D/ref.sum $D/results/build.sum; then
++			say "objects match ref.sum"
++		else
++			say "objects MISMATCH ref.sum:"
++			diff $D/ref.sum $D/results/build.sum | tee -a $LOG
++		fi
++	fi
++}
++
++# Checksums of the object files, without the 8-byte COFF file header
++# (it holds a time stamp).
++sums() {
++	for f in portable/obj-ultrix/*.o; do
++		echo "$f `dd if=$f bs=8 skip=1 2>/dev/null | sum`"
++	done
++}
++
++hdr() {
++	say "==== $1: `date`"
++	say "`uname -a`"
++}
++
++case "$1" in
++build)
++	hdr build
++	build
++	;;
++quick)
++	hdr quick
++	[ -x $B/ubrun ] || build
++	$B/ubench -q 2>&1 | tee -a $LOG
++	$B/ubrun -q 2>&1 | tee -a $LOG
++	;;
++cpu)
++	hdr cpu
++	[ -x $B/ubench ] || build
++	$B/ubench -v 2>&1 | tee -a $LOG
++	;;
++full)
++	hdr full
++	[ -x $B/ubrun ] || build
++	$B/ubench 2>&1 | tee -a $LOG
++	$B/ubrun 2>&1 | tee -a $LOG
++	;;
++stress)
++	n=${2-1}
++	i=1
++	while [ $i -le $n ]; do
++		hdr "stress round $i of $n"
++		rm -rf portable/obj-ultrix portable/ultrix
++		build
++		$B/ubench 2>&1 | tee -a $LOG
++		$B/ubrun -i 3 2>&1 | tee -a $LOG
++		i=`expr $i + 1`
++	done
++	say "==== stress done: `egrep -c 'wrong answer|FAILED|MISMATCH|status 0x' $LOG` problem lines in $LOG"
++	;;
++*)
++	echo "usage: sh5 run-ub.sh build | quick | cpu | full | stress N"
++	exit 2
++	;;
++esac

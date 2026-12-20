@@ -1,0 +1,35 @@
+# DSP56001 core (Motorola DSP56001: data ALU, AGU, program controller,
+# host port, SSI), vendored for the LoFi (AV01B-AA) card.
+#
+# Origin   https://github.com/apolkosnik/Falcon_MiSTer rtl/falcon/dsp/
+# Commit   55f6a48 (Merge pull request #21 from slaapliedje/tt-slm)
+# Licence  GPL-2.0-or-later: a translation of Hatari's DSP emulation
+#          (src/falcon/dsp_cpu.c, dsp_core.c, GPLv2+). The upstream
+#          repository has no LICENSE file of its own at this commit.
+# Also     NeXT-Color_MiSTer rtl/dsp56k/ (0808206), a fork of the same
+#          core: its IRQB input and start_direct (reset at P:$0000 or
+#          P:$E000) are the pattern for the IRQA and start changes here.
+#
+# Upstream md5 of each file (before local changes):
+741add5cf813c1dcafc0baefb6f13fed  dsp56k_alu.sv
+f582094978049469de15eed5110d4942  dsp56k_core.sv
+6c8065359129728884fa80c03cdfcbde  dsp56k_dec.sv
+10daa5df44860d226f59a5665feb60b6  dsp56k_rom.sv
+e09515da96af4b479a25bb0cf457cf98  dsp56k_tables.svh
+2ee46b0aae4af023928dba4f29b13b9a  dsp_periph.sv
+4bd915bedcc505e69d6015590af08778  dsp_ram.sv
+#
+# Local changes (marked `decstation:` in the files):
+#   dsp56k_core.sv  LoFi memory map (P, X, Y external all one 32K-word RAM
+#                   at address bits 14:0; Y:$E000-$FFFF to the Y
+#                   peripheral port, widened to 13 address bits); IRQA
+#                   input (P:$0008, IPR[2:0], level or edge, first at its
+#                   level; no edge kept from level mode); start_direct
+#                   (reset releases to P:$E000, mode 2); a host port on the
+#                   external RAM that uses a RAM port in clocks the core
+#                   leaves it idle.  N, M write bypass (2026-12-28): a
+#                   read in the clock after the write takes the registered
+#                   write (the MLAB read path is not timed).
+#   dsp_ram.sv      dsp_ram_tdp: max_depth 2048 on the array.
+#   dsp_periph.sv   start_direct: running from reset (no host bootstrap).
+#   Not used here: dsp56k_rom.sv's tables are Hatari's X/Y ROM contents.

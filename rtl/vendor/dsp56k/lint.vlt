@@ -1,0 +1,6 @@
+`verilator_config
+// The vendored core keeps its upstream form: no -Wall style warnings.
+lint_off -rule DECLFILENAME -file "*/vendor/dsp56k/*"
+lint_off -rule UNUSEDSIGNAL -file "*/vendor/dsp56k/*"
+lint_off -rule UNUSEDPARAM -file "*/vendor/dsp56k/*"
+lint_off -rule VARHIDDEN -file "*/vendor/dsp56k/*"

@@ -1,0 +1,48 @@
+# Third-party RTL, with the changes made to each file.
+# path | origin | commit | licence | local changes
+# RTL adapted from other code is listed in tools/MANIFEST.
+
+indy_fpu/cpu_FPU.vhd | https://github.com/MiSTer-devel/SGIIndy_MiSTer rtl/cpu/r4300/cpu_FPU.vhd | 968d9bd67b4df17b7b5b6756dad93b3c3c836f8c (file last changed in e5007bea95263875e65c8774ab6c0e70847a3c54) | GPL-3.0 | none; sha256 3b20c9cd5e7fd073cc2c406f052d84abe9b87fce6257f33b78f44e2a8426635e
+  Not compiled. Reference for the operand checks in rtl/fpu/r3010_early.sv.
+
+sdram/sdram.sv | https://github.com/MiSTer-devel/NeoGeo_MiSTer rtl/mem/sdram.sv (Sorgelig) | 227d4f418fd908a66712329400a6f619ca4fee77 | GPL-3.0-or-later | none; sha256 9e81ce0fdafb5f3393d5e129a658bd3044ee12ddc030af9cbd5ad6cd71da7720
+  Stock MiSTer SDRAM controller, used by rtl/mem/r3000_sdram.sv. Simulated
+  from a patched copy made by tb/sdram (tb/common/sdram_sim.patch).
+
+../pll.v, ../pll.qip, ../pll/pll_0002.v, ../pll/pll_0002.qip | M40_MiSTer (https://github.com/kdedon/M40_MiSTer) rtl/pll* (Quartus 17.0 altera_pll MegaWizard output) | dd8f046e7021dacfcf08723c4a79f5092953723a | generated | regenerated for 100 and 26.67 MHz
+  outclk_0 100 MHz, outclk_1 26.67 MHz (the LoFi card), from CLK_50M.
+k8000/z8030_scc_channel.sv | k8000 (https://github.com/kdedon/k8000) rtl/k8030_scc/z8030_scc_channel.sv | 22037a71 (release, 2026-12-25) | GPL-2.0-or-later | every register steps on a clock enable input ce (timing: the channel runs on every second clock with a two-clock multicycle); parameter ASYNC_ONLY (default 0, the upstream behaviour; kmin_scc sets 1) ties off SDLC, byte sync, external sync, the DPLL, SDLC Loop and the CRCs, their state held at its reset values (area); Reset Tx Underrun/EOM also clears the latched RR0 D6 (KN02-BA ROM 3/scc/int; INFERRED); all marked `decstation:`. Upstream md5 423734b71a55b6bd45c8428ae71529dd, sha256 a6df0c700e5cc58d15525e5319373f58857bc022de0f11678625563a04248711; this copy md5 bfaf6b24fc77335a550a6e7aebe2acde, sha256 e9df6b9c8ce4680d2ba9868f8f4282db79a3ca44c86d6ef361524f1366910aa6
+  The earlier local changes (Zero Count, Send Abort in every mode, Reset Tx
+  Underrun/EOM only with Tx Enable, disabling the transmitter sets RR0 D6,
+  /SYNC in the asynchronous modes) are upstream now; the clearing of a
+  latched D6 is not and stays local. kmin_scc drives the
+  new /DS inputs and takes WR2 and WR9 where they land; it does not
+  instantiate the chip top, so the top's pclk_fall input and /W//REQ
+  outputs (wreq_out, wreq_drive) do not appear: the IOASIC's SCC DMA polls
+  RR0 and leaves the channel's request outputs unused.
+
+lk401/mcs51.sv | https://github.com/kdedon/DEC_VT_MiSTer (main) rtl/mcs51/mcs51.sv | 3db37e9e277d8706a283be4f6c3d48c3ebe2b7b1 (release DEC_VT_20261216) | GPL-3.0-or-later | its RAM is a ce_ram (upstream now has the clock enable ce on every register, first carried here as a decstation: change); md5 31c20744031cbeaa1d686bf67f645df5, sha256 398e76a1bcd0a462faa1b2f43bf94b649c7b30042a4042402c3c6d0d49188b74
+lk401/mcs51_tmr.sv | https://github.com/kdedon/DEC_VT_MiSTer (main) rtl/mcs51/mcs51_tmr.sv | 3db37e9e277d8706a283be4f6c3d48c3ebe2b7b1 (release DEC_VT_20261216) | GPL-3.0-or-later | none; md5 1b92013b59a851d1f8724f0131bcebf2, sha256 3e0c6e1ddf6cf565fad7e8d22d9e051bf1e2062b4ffb39bfecb52785ec197e52
+lk401/mcs51_uart.sv | https://github.com/kdedon/DEC_VT_MiSTer (main) rtl/mcs51/mcs51_uart.sv | 3db37e9e277d8706a283be4f6c3d48c3ebe2b7b1 (release DEC_VT_20261216) | GPL-3.0-or-later | none; md5 6c9f0f9bc442159b70716f0bcd86c711, sha256 8b783bee23086bbf7f44c9faaaf18bc7f4d0202339e50978a5ba4ce4854d91f2
+lk401/lk201.sv | https://github.com/kdedon/DEC_VT_MiSTer (main) rtl/lk201/lk201.sv | 3db37e9e277d8706a283be4f6c3d48c3ebe2b7b1 (release DEC_VT_20261216) | GPL-3.0-or-later | its ROM is a ce_ram; md5 4fe7d1cd8f95d880504d91c7319be6ec, sha256 f67f98e51c35c2f37814d1a79463d26b9b61ba1f12acc780ebfe820ea97d372b
+lk401/ps2_lk201.sv | https://github.com/kdedon/DEC_VT_MiSTer (main) rtl/vt420/ps2_lk201.sv | 3db37e9e277d8706a283be4f6c3d48c3ebe2b7b1 (release DEC_VT_20261216) | GPL-3.0-or-later | none; md5 b43f598bfceafb0acc29498db287e0a8, sha256 e6ed2ebcaded2cf95f150f0d9198712b32ab83e60251d932936fcb55658d4b7a
+lk401/lk_led_ovl.sv | https://github.com/kdedon/DEC_VT_MiSTer (main) rtl/lk201/lk_led_ovl.sv | 3db37e9e277d8706a283be4f6c3d48c3ebe2b7b1 (release DEC_VT_20261216) | GPL-3.0-or-later | none; md5 55be6b39cee1a25dca7c3ca763d3e694, sha256 be9cc0f17bc25db2e3a1343c6948073b7b63ae2bfcb11ed27494e25f4c897ea1
+lk401/ps2_lk201_tab.svh | https://github.com/kdedon/DEC_VT_MiSTer (main) rtl/vt420/ps2_lk201_tab.svh | 3db37e9e277d8706a283be4f6c3d48c3ebe2b7b1 (release DEC_VT_20261216) | GPL-3.0-or-later | none; md5 b37bbe950669e9bd79f451a6eec25e90, sha256 2ff9c2ac4f93d3b8e91aabd9211dad959ef056660458f3257e261442856295a8
+  The LK401 keyboard: its 8051 running DEC's LK401 ROM (23-LK401, 4 KB, loaded at
+  run time, never committed), and the PS/2 key map. Used by rtl/kmin/kmin_kbd401.sv,
+  which drives ce high on every second clock (DECstation5k.sdc's two-clock
+  multicycle relies on every register stepping only on ce; upstream ties it high).
+  lk_led_ovl draws the four LK lights over the picture (dec5k, after the debug
+  overlay; OSD Keyboard LEDs); its pc input (a PC keyboard's three lights, for
+  DEC_VT's VT5xx) is tied low.
+
+vxt/vxt_pixclk.v | https://github.com/kdedon/DEC_VXT_MiSTer rtl/mister/vxt_pixclk.v | 1af4782fef47ed243a283740b0acdab8b7ff5262 (tree at 00fc3706096d32a10e61bf601ce54c7685aa8949) | BSD-2-Clause | none; sha256 3889ff1ecd02d7cdbf75161d1fad59f5aa4346e6b55f96c0d5bc7e05a9fdf0af
+  The scan-out pixel clock: a reconfigurable fractional altera_pll from CLK_50M
+  with four rows, reprogrammed through the framework's pll_cfg_hdmi. Used by
+  rtl/fit/dec_pixclk.sv with the DECstation's rates (69.1968, 130.808, 88.009 MHz).
+
+dsp56k/*.sv, dsp56k/dsp56k_tables.svh | https://github.com/apolkosnik/Falcon_MiSTer rtl/falcon/dsp/ (a translation of Hatari's DSP emulation) | 55f6a48 | GPL-2.0-or-later | dsp56k_core.sv, dsp_ram.sv, dsp_periph.sv; files, md5s and changes in dsp56k/MANIFEST
+  The LoFi card's DSP56001.
+
+../fit/dbg_font.hex | Debian console-setup Lat15-VGA8.psf.gz (1.226) | - | public domain (console-setup copyright.fonts) | glyphs 0x20-0x5F only, written by scripts/mkoverlay.py
+  The debug overlay's font; debug builds only.

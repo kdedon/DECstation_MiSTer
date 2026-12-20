@@ -1,0 +1,7 @@
+`verilator_config
+// the LANCE bench times STOP and reset against the transmit engine
+public_flat_rd -module "kmin_lance" -var "est"
+public_flat_rd -module "kmin_lance" -var "stop"
+public_flat_rd -module "kmin_lance" -var "cnt"
+public_flat_rd -module "kmin_lance" -var "lb_ready"
+public_flat_rd -module "kmin_lance" -var "reset_n"

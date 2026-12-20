@@ -1,0 +1,96 @@
+# DECstation core sources (2100/3100, 5000/1xx, 5000/200). Keep in step with rtl/*/sources.mk.
+# CPU
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_pkg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_decode.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_regfile.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_alu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_shift.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_mem.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_muldiv.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_cp0.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/ce_ram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/ce_lutram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_mmu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_cache.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_caches.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_wbuf.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_biu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_cpu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_throttle.sv
+# FPU
+set_global_assignment -name QIP_FILE rtl/fpu/fpu.qip
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/r3000_r3010.sv
+# Memory: clock-enable port, SDRAM port, stock controller, HX DDR3 port
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/mem/r3000_bus_ce.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/mem/r3000_sdram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/mem/r3000_ddr.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/vendor/sdram/sdram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/mem/hx_ddr.sv
+# HX (PMAGB-BA) in TURBOchannel slot 0
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/hx/hx_sync.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/hx/hx_xword.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/hx/hx_sfb.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/hx/hx_memarb.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/hx/hx_vtime.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/hx/hx_scan.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/hx/hx_bt459.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/hx/hx_slot.sv
+# KN02-BA board and system slot
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_pkg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_bus.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/vendor/k8000/z8030_scc_channel.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_scc.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_rtc.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_asc.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_tape.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_cdda.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_scsi_ddr.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_scsi_tgt.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_lance.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_dz.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kn01_vdac.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kn01_fb.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kn01_sii.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_ioasic.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_serline.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_beeper.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_vsxxx.sv
+# LK401 as DEC built it: its 8051 and ROM, the PS/2 key map
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/vendor/lk401/mcs51_tmr.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/vendor/lk401/mcs51_uart.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/vendor/lk401/mcs51.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/vendor/lk401/lk201.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/vendor/lk401/ps2_lk201.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/vendor/lk401/lk_led_ovl.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_kbd401.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/kmin/kmin_core.sv
+# LoFi (AV01B-AA) in TURBOchannel slot 1, with LOFI_DSP56K: the DSP56001
+# core and the card
+set_global_assignment -name SEARCH_PATH rtl/vendor/dsp56k
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/vendor/dsp56k/dsp56k_alu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/vendor/dsp56k/dsp56k_dec.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/vendor/dsp56k/dsp56k_rom.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/vendor/dsp56k/dsp56k_core.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/vendor/dsp56k/dsp_periph.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/vendor/dsp56k/dsp_ram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/lofi/lofi_nco.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/lofi/am79_ram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/lofi/am79_fir.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/lofi/am79_map.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/lofi/am79c30a.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/lofi/lofi_slot_dsp.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/lofi/lofi_sync.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tc/lofi/lofi_card.sv
+# Machine and shell
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/fit/net_ring.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/fit/ddr_arb.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/fit/ddr_share.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/fit/dbg_overlay.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/fit/dec_nvram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/fit/hps_bytes.sv
+set_global_assignment -name VERILOG_FILE rtl/vendor/vxt/vxt_pixclk.v
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/fit/dec_pixclk.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/fit/dec5k.sv
+set_global_assignment -name SYSTEMVERILOG_FILE DECstation5k.sv
+set_global_assignment -name SDC_FILE DECstation5k.sdc
