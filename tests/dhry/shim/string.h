@@ -1,0 +1,2 @@
+char *strcpy();
+int strcmp();

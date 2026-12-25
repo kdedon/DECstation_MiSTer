@@ -1,0 +1,33 @@
+# KN02-AA V5.3s serial console (DZ line 3), slot 0 empty, one 32 MB module,
+# CPU 50 MHz: the self-test up to the first >> as the kmin bench prints it
+# (make kn02prom), normalised by scripts/console_check.py --normalize.
+# The bench answers the keyboard's self-test as an LK201 and has the mouse,
+# so 7/misc/kbd and 7/misc/mouse pass. Regenerate from a bench run when the
+# RTL changes what the ROM prints.
+[selftest]
+KN02-AA V5.3s
+7/dz/tx-rx
+7/dz/silo-m
+7/misc/kbd
+7/misc/mouse
+7/fpu
+7/cache/isol
+7/ecc/gen
+7/rtc/nvr
+7/rtc/period
+7/mem/select
+7/prcache
+7/misc/pstemp
+6/esar
+6/ram
+6/regs
+6/int-lb
+5/cntl
+5/sram
+7/mfg/done
+>>
+[after]
+# printenv at >> (values depend on the NVRAM)
+testaction=
+haltaction=
+osconsole=

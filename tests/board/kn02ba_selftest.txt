@@ -1,0 +1,34 @@
+# KN02-BA V5.7j serial console, slot 0 empty, 32 MB, CPU 33 MHz: the self-test
+# up to the first >> as the kmin bench prints it (tb/kmin obj_nohx,
+# +stop='>>'), normalised by scripts/console_check.py --normalize. The core always has its LK401
+# keyboard and VSXXX-AA mouse attached, so 3/misc/kbd and 3/misc/mouse
+# pass. Regenerate from a bench run when the RTL changes what the ROM prints.
+[selftest]
+KN02-BA V5.7j
+3/scc/io
+3/scc/tx-rx
+3/scc/int
+3/misc/kbd
+3/misc/mouse
+3/fpu
+3/cache/isol
+3/cache/seg
+3/rtc/nvr
+3/rtc/period
+3/rtc/time
+3/rtc/regs
+3/mem/select
+3/mem/float10
+3/overtemp
+3/misc/wbpart
+3/ni/esar
+3/ni/regs
+3/ni/int-lb
+3/scsi/cntl
+3/mfg/done
+>>
+[after]
+# printenv at >>
+testaction=q
+haltaction=h
+osconsole=3
