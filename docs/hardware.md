@@ -63,7 +63,7 @@ enable pins and the MLABs' write pins have one clock
 ## OSD status bits
 
 Values count from 0 in the order given; all zero is the default, a
-5000/200. Settings are saved as `DECstation5k_v1.CFG`.
+5000/200. Settings are saved as `DECstation5k_v2.CFG`.
 
 | Bits | Setting | Bits | Setting |
 |---|---|---|---|

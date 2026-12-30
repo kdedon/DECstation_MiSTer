@@ -127,7 +127,7 @@ differ.
 | `make -C tb/lofi run-dsp`, `run-card` | the same with the DSP56001 running AudioFile's firmware; `run-card` adds the clock crossing | `main.lod`, from `scripts/get_lofi_lod.sh` |
 | `make -C tb/lofi run-am79` | the card's codec against a model: registers, gains, tones, interrupts, random traffic; `mutants` plants bugs that this or `run-dsp` must find (10 minutes) | `main.lod` for `mutants` |
 | `make -C tests/net run CKPT=<file>` | network boot of a test program from a `>>` checkpoint | `roms/ds5k133.zip` |
-| `scripts/conf_check.py` | the OSD string: no status bit twice, prefix order, a main page that fits the screen, the NVRAM line after the BIOS page item, the MGL slots on the main page | |
+| `scripts/conf_check.py` | the OSD string: no status bit twice, prefix order, a main page that fits the screen, the NVRAM line on the main page, the MGL slots on the main page | |
 
 ## Timing
 

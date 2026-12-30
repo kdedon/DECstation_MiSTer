@@ -81,6 +81,8 @@ made_dir=0; made_tdir=0; cap_pid=""; locked=0; cfgs=""
 # Main reads <core>.CFG, or <core>_v<n>.CFG with a non-zero "v," in CONF_STR
 ver="$(sed -n 's/.*"v,\([0-9]*\);".*/\1/p' "${repo}/${CORE}.sv")"
 cfgnames="${CORE}.CFG"; [ "${ver:-0}" != 0 ] && cfgnames="${CORE}_v${ver}.CFG"
+# the MGL's F1/F2 loads are remembered: keep the user's picks
+picks="${CORE}.f1 ${CORE}.f2"
 
 # md5 of the files in games/DECstation5k that Main mounts or loads at the
 # core's start (bootN.vhd, *.nvr, bootN.rom): taken before the load and
@@ -101,7 +103,7 @@ handback() {
   m "rm -f '${R_RBF}' '${R_MGL}' '${R_SYS}' '${R_HX}' '${R_CON}'"
   [ ${made_tdir} = 1 ] && m "rmdir '${R_TDIR}'"
   [ ${made_dir} = 1 ] && m "rmdir '${R_DIR}'"
-  for c in ${cfgnames}; do
+  for c in ${cfgnames} ${picks}; do
     if m "test -f '${R_CFGBAK}/${c}'"; then
       m "cp '${R_CFGBAK}/${c}' '/media/fat/config/${c}' && rm -f '${R_CFGBAK}/${c}'"
     else
@@ -165,7 +167,7 @@ EOF
 put "${rbf}" "${R_RBF}" && put "${loc}/core.mgl" "${R_MGL}" && put "${loc}/sys.bin" "${R_SYS}" &&
   put "${loc}/hx.img" "${R_HX}" || { log "FAIL copying to the MiSTer"; exit 1; }
 m "mkdir -p '${R_CFGBAK}'"
-for c in ${cfgnames}; do
+for c in ${cfgnames} ${picks}; do
   m "test -f '/media/fat/config/${c}' && cp '/media/fat/config/${c}' '${R_CFGBAK}/${c}'"
 done
 

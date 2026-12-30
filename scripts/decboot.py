@@ -4,7 +4,7 @@ KN02-BA ROM's "boot 3/tftp"), with the ARP the ROM needs, and MOP load
 ("boot 3/mop"), at the Ethernet level, so no address is configured on the
 host.
 
-On the MiSTer, after the core is loaded with Network = tap0 (Main creates
+On the MiSTer, after the core is loaded with Network interface = tap0 (Main creates
 tap0 at each core load), as root:
 
     python3 decboot.py --dir /media/fat/games/DECstation5k/boot [--bootfile netbsd.pmax]

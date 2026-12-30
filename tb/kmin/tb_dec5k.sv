@@ -4,7 +4,7 @@
 // wait), checks the HX ROM image in the DDR3 model, then runs the ROM
 // for +clocks (3 M): it must have written MER and be in its memory test
 // (CSR LEDs 0x39), as in the kmin smoke test, with the console line idle,
-// and the network ring (Network = tap0) declared in the DDR3 model. Fails
+// and the network ring (Network interface = tap0) declared in the DDR3 model. Fails
 // if the machine clock enable is ever high on two clocks in a row or an
 // SDRAM model reports an error. Two PS/2 key events during the run must
 // reach the overlay's keyboard counters (event count, last key, ms since).

@@ -302,7 +302,7 @@ Ultrix's ping takes `ping <host> [size] [count]`.
 ### Network booting
 
 `scripts/decboot.py` answers ARP, BOOTP, TFTP and MOP on `tap0` with raw
-Ethernet frames, so the MiSTer needs no address there. With OSD "Network" set
+Ethernet frames, so the MiSTer needs no address there. With OSD "Network interface" set
 to tap0, run `python3 decboot.py --dir <directory>` as root on the MiSTer.
 
 - On the 5000/1xx, `boot 3/tftp/<file>` loads an ECOFF file (convert ELF

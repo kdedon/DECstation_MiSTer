@@ -153,8 +153,8 @@ A start-up MGL, for files the `bootN` names don't cover:
 | SCSI 0 disk, SCSI 1 disk | IMG, HDA, RAW, TAR images; `rz0`, `rz1` |
 | SCSI 4 CD-ROM | ISO, IMG, CUE, CHD, BIN; `rz4`. All but plain ISO and IMG need Main's [CD support](docs/scsi.md#cd-audio) |
 | SCSI 5 tape | SIMH TAP or TAR; `tz5` |
-| Network | Off, eth0, eth1, wlan0, tap0, macvlan |
-| Reset | restarts the machine with the settings chosen |
+| Network interface | Off, eth0, eth1, wlan0, tap0, macvlan |
+| Reset | restarts the machine with the settings chosen; reads "Apply and reset" while a setting taken at reset is changed |
 
 "More SCSI devices":
 
@@ -171,7 +171,7 @@ A start-up MGL, for files the `bootN` names don't cover:
 | Time zone | offset applied to the MiSTer clock: As-is, UTC-12 to UTC+14 |
 | Disk swap guard | On (default), Off |
 
-"Video/Audio":
+"Audio & Video":
 
 | Item | Choices |
 |---|---|
@@ -180,7 +180,7 @@ A start-up MGL, for files the `bootN` names don't cover:
 | Frame buffer (5000) | HX (PMAGB-BA, 1280x1024), CX (PMAG-BA, 1024x864) |
 | Video speed | drawing speed of the HX or CX: Auto (the model's own), 12.5 MHz (as in a 5000/1xx), 25 MHz (as in a 5000/200), Fast |
 | Slot 1 (5000) | LoFi (AV01B-AA audio), Empty |
-| Aspect ratio, Scale | Original has square pixels; V-Integer shows 1280x1024 1:1 at 1080p |
+| Aspect ratio, Scale | Original has square pixels; Scale Normal (default) fits the screen, V-Integer shows 1280x1024 1:1 at 1080p |
 | Keyboard LEDs | draws the four LK401 lights on screen |
 | Beeper, CD audio, LoFi volume | levels |
 
@@ -188,13 +188,14 @@ A start-up MGL, for files the `bootN` names don't cover:
 
 | Item | Choices |
 |---|---|
-| Load system / accessory ROMs | F1, F2; only needed without `boot0.rom` and `boot1.rom` |
+| Load system / accessory ROMs | F1, F2, remembered; a pick is used instead of `boot0.rom` / `boot1.rom` |
 
-Model, memory and slots apply at the next reset. Every ROM load restarts
-the CPU.
+Model, memory, frame buffer and slots apply at the next reset; until then
+Reset reads "Apply and reset" (setting one back clears it). Every ROM load
+restarts the CPU.
 
 With no saved settings the core is a 5000/200 with the HX. Settings are
-saved as `DECstation5k_v1.CFG`; those of an earlier build are not read.
+saved as `DECstation5k_v2.CFG`; those of an earlier build are not read.
 
 Changing or ejecting a hard disk image after the machine has used it halts
 the machine until Reset, so no writes reach either image. OSD Disk swap guard
@@ -262,7 +263,7 @@ garbled characters.
 ## Network
 
 The LANCE (`ln0`) reaches Linux through Main, over a frame ring in DDR3.
-With Network = eth0, Ultrix is on the LAN; with tap0 it talks to the MiSTer
+With Network interface = eth0, Ultrix is on the LAN; with tap0 it talks to the MiSTer
 alone; `scripts/decboot.py` serves BOOTP and TFTP there for
 `boot 3/tftp/<file>` at `>>` on the 5000/1xx.
 

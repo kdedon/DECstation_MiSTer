@@ -80,8 +80,7 @@ assign BUTTONS = 0;
 //   26    unused (was the keyboard model)
 //   27    keyboard LEDs drawn on the picture: off, on
 //   29:28 aspect ratio: original (5:4, square pixels), full screen, ARC1, ARC2
-//   31:30 scale: 0 is SCALE_DFLT, 1 the other of Normal / V-Integer, then
-//         narrower and wider HV-Integer
+//   31:30 scale: Normal, V-Integer, narrower and wider HV-Integer
 //   33:32 beeper volume: Normal, Low, Off, High (level 0 at -9, -18, -, -3 dBFS)
 //   35:34 CD audio volume: -12, -6, 0, -18 dB (before the drive's own volume)
 //   36    slot 1: LoFi, empty (LOFI_DSP56K)
@@ -102,9 +101,9 @@ assign BUTTONS = 0;
 //////////////////////////////////////////////////////////////////
 
 `include "build_id.v"
-// Default Scale: 0 Normal, 1 V-Integer (1024 lines at 1080p: one output
-// line per line)
-localparam SCALE_DFLT = 1'b1;
+// Status bits taken only while the CPU is stopped (reset, ROM load):
+// model, slot 0, memory, 3100 frame buffer, slot 1, slot 0 card
+localparam [63:0] RESET_MASK = 64'h0000_7710_0000_6FC0;
 localparam CONF_STR = {
 	"DECstation5k;NET30800000,DSK30A00000,CD2;",
 	// The screen has 16 lines, Exit's too. NVRAM is on this page
@@ -120,16 +119,17 @@ localparam CONF_STR = {
 	"S1,IMGHDARAWTAR,SCSI 1 disk;",
 	"S2,ISOIMGBINCUECHD,SCSI 4 CD-ROM;",
 	"S4,TAPTAR,SCSI 5 tape;",
-	"O[18:16],Network,Off,eth0,eth1,wlan0,tap0,macvlan;",
+	"O[18:16],Network interface,Off,eth0,eth1,wlan0,tap0,macvlan;",
 	"-;",
 	"P1,More SCSI devices;",
 	"P2,System;",
-	"P4,Video/Audio;",
+	"P4,Audio & Video;",
 	"P3,BIOS;",
-	"R[0],Reset;",
+	"HFR[0],Reset;",
+	"hFR[0],Apply and reset;",
 
-	"P3F1,ROMBIN,Load system ROM;",
-	"P3F2,ROMBINIMG,Load accessory ROMs;",
+	"P3FC1,ROMBIN,Load system ROM;",
+	"P3FC2,ROMBINIMG,Load accessory ROMs;",
 
 	"P1S5,IMGHDARAWTAR,SCSI 2 disk;",
 	"P1S6,IMGHDARAWTAR,SCSI 3 disk;",
@@ -153,20 +153,22 @@ localparam CONF_STR = {
 `endif
 	"P4-;",
 	"P4O[29:28],Aspect ratio,Original,Full Screen,[ARC1],[ARC2];",
-	"P4O[31:30],Scale,", SCALE_DFLT ? "V-Integer,Normal" : "Normal,V-Integer", ",Narrower HV-Integer,Wider HV-Integer;",
+	"P4O[31:30],Scale,Normal,V-Integer,Narrower HV-Integer,Wider HV-Integer;",
 	"P4O[27],Keyboard LEDs,Off,On;",
+	"P4-;",
 	"P4O[33:32],Beeper volume,Normal,Low,Off,High;",
 	"P4O[35:34],CD audio volume,-12 dB,-6 dB,0 dB,-18 dB;",
 `ifdef LOFI_DSP56K
 	"P4O[38:37],LoFi volume,-6 dB,0 dB,-12 dB,-18 dB;",
 `endif
-	"v,1;",
+	"v,2;",
 	"I,Disk changed: Reset to continue;",
 	"V,v",`BUILD_DATE
 };
 
 wire   [1:0] buttons;
 wire [127:0] status;
+wire         pending;
 wire   [1:0] model   = status[7:6];
 wire         m_kn01  = model[1];          // 3100 or 2100
 wire         m_kn02  = model == 2'd0;     // 5000/200
@@ -205,7 +207,7 @@ hps_io #(.CONF_STR(CONF_STR), .WIDE(1), .VDNUM(8)) hps_io
 	.buttons(buttons),
 	.status(status),
 	.direct_video(direct_video),
-	.status_menumask({9'd0, ~m_kn01, m_kn01, ~m_kn02, model != 2'd1,
+	.status_menumask({pending, 8'd0, ~m_kn01, m_kn01, ~m_kn02, model != 2'd1,
 	                  ~status[12], status[12], status[8] | m_kn01}),
 	.sdram_sz(sdram_sz),
 
@@ -276,9 +278,16 @@ reg [1:0] reset_s;
 always @(posedge clk) reset_s <= {reset_s[0], RESET};
 wire reset = reset_s[1] | status[0] | buttons[1];
 
-// boot0.rom (index 0) or F1: system ROM; boot1.rom (index 0x40) or F2: accessory ROMs
-wire sys_load = ioctl_download && (ioctl_index == 16'h0000 || ioctl_index[5:0] == 6'd1);
-wire acc_load = ioctl_download && (ioctl_index == 16'h0040 || ioctl_index[5:0] == 6'd2);
+// boot0.rom (index 0) or F1: system ROM; boot1.rom (index 0x40) or F2: accessory ROMs.
+// Main sends a remembered F1/F2 pick before the boot files: once a pick has
+// loaded, its boot file is ignored until the core is loaded again.
+reg  sys_pick = 1'b0, acc_pick = 1'b0;
+always @(posedge clk) begin
+	if (ioctl_download && ioctl_index[5:0] == 6'd1) sys_pick <= 1'b1;
+	if (ioctl_download && ioctl_index[5:0] == 6'd2) acc_pick <= 1'b1;
+end
+wire sys_load = ioctl_download && ((ioctl_index == 16'h0000 && !sys_pick) || ioctl_index[5:0] == 6'd1);
+wire acc_load = ioctl_download && ((ioctl_index == 16'h0040 && !acc_pick) || ioctl_index[5:0] == 6'd2);
 
 `ifdef LOFI_DSP56K
 localparam bit LOFI = 1'b1;
@@ -318,6 +327,12 @@ hps_bytes hps_bytes
 
 wire [7:0] leds;
 wire cpu_run, ce_pix, hs, vs, de;
+
+// Reset reads "Apply and reset" while a setting taken at reset differs
+// from the one the machine runs with
+reg  [63:0] applied;
+always @(posedge clk) if (!cpu_run) applied <= status[63:0] & RESET_MASK;
+assign pending = (status[63:0] & RESET_MASK) != applied;
 wire [7:0] r, g, b;
 
 dec5k #(.LOFI(LOFI)) dec5k
@@ -422,7 +437,7 @@ video_freak video_freak (
 	.ARY((ar == 2'd0) ? (cx_run_p ? 12'd27 : 12'd4) : 12'd0),
 	.CROP_SIZE(12'd0),
 	.CROP_OFF(5'd0),
-	.SCALE({1'b0, status[31:30] ^ {1'b0, SCALE_DFLT & ~status[31]}})
+	.SCALE({1'b0, status[31:30]})
 );
 assign VGA_R  = r;
 assign VGA_G  = g;
