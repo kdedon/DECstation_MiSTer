@@ -112,20 +112,20 @@ localparam CONF_STR = {
 	"H3O[11:9],Memory,32 MB,48 MB,64 MB,96 MB,128 MB,8 MB,16 MB,112 MB;",
 	"H4O[41:40],Memory,SDRAM only,128 MB,256 MB,480 MB;",
 	"H6O[46:44],Memory,24 MB,4 MB,8 MB,12 MB,16 MB,20 MB;",
-	"O[18:16],Network,Off,eth0,eth1,wlan0,tap0,macvlan;",
-	"O[27],Keyboard LEDs,Off,On;",
 	"-;",
+	// On this page: Main mounts an SC image at start only from a line
+	// that begins with SC
+	"SC3,NVRVHDBIN,NVRAM;",
 	"S0,IMGHDARAWTAR,SCSI 0 disk;",
 	"S1,IMGHDARAWTAR,SCSI 1 disk;",
 	"S2,ISOIMGBINCUECHD,SCSI 4 CD-ROM;",
 	"S4,TAPTAR,SCSI 5 tape;",
+	"O[18:16],Network,Off,eth0,eth1,wlan0,tap0,macvlan;",
+	"-;",
 	"P1,More SCSI devices;",
 	"P2,System;",
 	"P4,Video/Audio;",
-	// On this page: Main mounts an SC image at start only from a line
-	// that begins with SC
 	"P3,BIOS;",
-	"SC3,NVRVHDBIN,NVRAM;",
 	"R[0],Reset;",
 
 	"P3F1,ROMBIN,Load system ROM;",
@@ -154,6 +154,7 @@ localparam CONF_STR = {
 	"P4-;",
 	"P4O[29:28],Aspect ratio,Original,Full Screen,[ARC1],[ARC2];",
 	"P4O[31:30],Scale,", SCALE_DFLT ? "V-Integer,Normal" : "Normal,V-Integer", ",Narrower HV-Integer,Wider HV-Integer;",
+	"P4O[27],Keyboard LEDs,Off,On;",
 	"P4O[33:32],Beeper volume,Normal,Low,Off,High;",
 	"P4O[35:34],CD audio volume,-12 dB,-6 dB,0 dB,-18 dB;",
 `ifdef LOFI_DSP56K

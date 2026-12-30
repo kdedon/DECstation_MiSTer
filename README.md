@@ -149,12 +149,11 @@ A start-up MGL, for files the `bootN` names don't cover:
 | Memory (5000/200) | SDRAM only (default: the module's share, see Requirements), 128, 256, 480 MB (448 MB on a 32 MB module) |
 | Memory (5000/1xx) | 8, 16, 32 (default), 48, 64, 96, 112, 128 MB |
 | Memory (3100, 2100) | 4, 8, 12, 16, 20, 24 (default) MB |
-| Network | Off, eth0, eth1, wlan0, tap0, macvlan |
-| Keyboard LEDs | draws the four LK401 lights on screen |
+| NVRAM | `DECstation.nvr`, mounted again at the next start |
 | SCSI 0 disk, SCSI 1 disk | IMG, HDA, RAW, TAR images; `rz0`, `rz1` |
 | SCSI 4 CD-ROM | ISO, IMG, CUE, CHD, BIN; `rz4`. All but plain ISO and IMG need Main's [CD support](docs/scsi.md#cd-audio) |
 | SCSI 5 tape | SIMH TAP or TAR; `tz5` |
-| NVRAM | `DECstation.nvr`, mounted again at the next start |
+| Network | Off, eth0, eth1, wlan0, tap0, macvlan |
 | Reset | restarts the machine with the settings chosen |
 
 "More SCSI devices":
@@ -182,6 +181,7 @@ A start-up MGL, for files the `bootN` names don't cover:
 | Video speed | drawing speed of the HX or CX: Auto (the model's own), 12.5 MHz (as in a 5000/1xx), 25 MHz (as in a 5000/200), Fast |
 | Slot 1 (5000) | LoFi (AV01B-AA audio), Empty |
 | Aspect ratio, Scale | Original has square pixels; V-Integer shows 1280x1024 1:1 at 1080p |
+| Keyboard LEDs | draws the four LK401 lights on screen |
 | Beeper, CD audio, LoFi volume | levels |
 
 "BIOS":
