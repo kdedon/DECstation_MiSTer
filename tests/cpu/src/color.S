@@ -1,9 +1,9 @@
-# Cache colour prediction: four kuseg pages mapped to physical pages whose
-# colours (index bits 16:12) differ from the virtual ones, each by a
+# Cache color prediction: four kuseg pages mapped to physical pages whose
+# colors (index bits 16:12) differ from the virtual ones, each by a
 # different amount. Loads and stores walk the pages through one base
-# register, so its predicted colour is wrong at every page change; code
+# register, so its predicted color is wrong at every page change; code
 # copied across the boundary of two of the pages runs from there, so
-# sequential fetch crosses into a page of another colour, and calls back
+# sequential fetch crosses into a page of another color, and calls back
 # and forth. Every value is checked here and by lockstep.
 #include "../r3k_test.inc"
 	.equ	VA, 0x00400000

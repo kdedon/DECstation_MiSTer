@@ -2,14 +2,14 @@
 
 `rtl/tc/hx` holds the HX (PMAGB-BA), the CX (PMAG-BA) and the 3100's VRAM
 and scan-out. `kn01_fb.sv` and `kn01_vdac.sv` add the 3100's cursor chip,
-plane mask and colour map. Memory placement is in [hardware.md](hardware.md).
+plane mask and color map. Memory placement is in [hardware.md](hardware.md).
 
 ```
  slot 0 -> hx_slot -+- hx_sfb --- hx_memarb --> VRAM and option ROM in DDR3
    |                +- hx_scan ------'
    |                |     | pixels
    |                +- hx_bt459 ----------> HX, CX picture
-   '---> kn01_fb ---+- PCC, VDAC, colour map -> 3100 picture
+   '---> kn01_fb ---+- PCC, VDAC, color map -> 3100 picture
 ```
 
 ## Rasters and pixel clock
@@ -47,7 +47,7 @@ Timing bounds are in `DECstation5k.sdc`.
 | Crossing | Method |
 |---|---|
 | Pixels | dual-clock FIFO, Gray pointers |
-| Colour map, cursor and sprite images | dual-clock RAM: a write during a read can spoil one pixel |
+| Color map, cursor and sprite images | dual-clock RAM: a write during a read can spoil one pixel |
 | Raster parameters, Bt459 and PCC registers | held word with a toggle each way |
 | Single levels and toggles | `hx_sync`, two flops from a register |
 
@@ -59,7 +59,7 @@ vertical sync, PCC registers at once.
 A CPU reset resets the SFB, so VIDEO_VALID is clear, and the whole 4 MB of
 VRAM is zeroed; without that the old picture would return from DDR3. Slot
 accesses wait until it is done. The Bt459 has no reset pin and keeps its
-registers and colour map.
+registers and color map.
 
 ## HX slot
 
@@ -68,7 +68,7 @@ registers and colour map.
 | 0x000000 | option ROM, a byte per word in all lanes |
 | 0x100000 | SFB registers, repeating every 0x80 |
 | 0x140000, 0x180000 | GP0, GP1 (stored bit 0) |
-| 0x1C0000 | Bt459: address low, address high, register, colour map at +0/4/8/C, lane 0 |
+| 0x1C0000 | Bt459: address low, address high, register, color map at +0/4/8/C, lane 0 |
 | 0x200000 | VRAM, first 2 MB |
 | 0x400000, 0x800000, 0xC00000 | VRAM, 4 MB; the second 2 MB is off screen |
 
@@ -122,7 +122,7 @@ there is 12.5 MHz.
 
 - Cursor position registers include the blanking: x - 368, y - 38 is the
   screen position on the HX, x - 220, y - 35 on the CX.
-- A colour takes effect when its blue byte is written.
+- A color takes effect when its blue byte is written.
 - The option ROM checks the DAC with the signature register (PATT and LINE
   tests) and the comparator, against fixed values:
   - The signature takes the complement of the DAC data, one pixel in four.
@@ -152,20 +152,20 @@ The interrupt is latched every frame; the card has no enable for it.
 
 - **Plane mask** (0x10000000): the SFB's, the byte repeated over the word.
   It applies to mono VRAM too.
-- **Colour** (VFB02): 1 MB, 1024 bytes a line, byte 0 on the left.
+- **Color** (VFB02): 1 MB, 1024 bytes a line, byte 0 on the left.
 - **Mono** (VFB01): 256 KB, 256 bytes a line, the first 128 shown, bit 0 on
   the left. `kn01_fb` stores the shown halves together, so that the
-  scan-out reads one stream. A pixel is colour index 0x80 or 0. The colour
+  scan-out reads one stream. A pixel is color index 0x80 or 0. The color
   map's green drives all three outputs, as it does a mono monitor.
 - **VDAC** (Bt478, 0x12000000): a byte register per word. The cursor planes
-  show overlay colours 8 (plane A), 4 (B) and 12 (both).
+  show overlay colors 8 (plane A), 4 (B) and 12 (both).
 - **PCC** (DC503, 0x11000000): write only, one 16-bit register per word.
   Position (212, 34) is the screen's top left corner; region X bounds are
   in steps of 4 pixels.
 - CSR VINT is set when region 2's output rises. A maximum is the first
   position outside, but when it equals the minimum the region is one line
   (or 4 pixels): the PROM sets it that way.
-- The CSR's VDAC comparators compare the output colours while region 1 is
+- The CSR's VDAC comparators compare the output colors while region 1 is
   on. The PROM tests them with the cursor planes forced.
 
 ## References

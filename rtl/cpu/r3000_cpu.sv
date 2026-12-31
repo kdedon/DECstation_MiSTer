@@ -25,9 +25,9 @@
 // Caches are read with the virtual index (fetch at F -> D, data at E -> M)
 // and checked against the physical address a cycle later; a wrong index
 // reads again with the physical one. The index bits above the page offset
-// (the colour) of a mapped access are predicted. A fetch in sequence takes
+// (the color) of a mapped access are predicted. A fetch in sequence takes
 // those of the previous fetch's physical address; a branch target, a load
-// or a store takes the physical colour last seen for its page, from a
+// or a store takes the physical color last seen for its page, from a
 // table read with five page bits. An I-cache miss is
 // refilled from D, a D-cache miss from M; the whole pipeline waits while a
 // refill burst is on the bus, so SR cannot change under it. An MTC0 SR that
@@ -343,9 +343,9 @@ module r3000_cpu
 
   // ---------------------------------------------------------------- I-cache
 
-  // Justification: (reg-a) the predicted colour of a mapped fetch (kseg0
-  // and kseg1 have their own). In sequence: the physical colour of the
-  // last fetch. A branch target: the colour last fetched from its page,
+  // Justification: (reg-a) the predicted color of a mapped fetch (kseg0
+  // and kseg1 have their own). In sequence: the physical color of the
+  // last fetch. A branch target: the color last fetched from its page,
   // from a table read with the target beside the branch compare and
   // written from D.
   logic [16:12]      i_col, t_col;
@@ -677,11 +677,11 @@ module r3000_cpu
   assign m_dbe    = m_need && m_have && m_berr;
   assign m_pa     = m_mapped ? {d_tpfn, m_ea[11:2]} : {3'b000, m_ea[28:2]};
 
-  // Justification: (reg-a) D-cache colour prediction per page: the
-  // physical colour of the last translated access to a page with this
+  // Justification: (reg-a) D-cache color prediction per page: the
+  // physical color of the last translated access to a page with this
   // key, five page bits. Bit 28 goes in so that text page n and data page
   // n (0x00400000 and 0x10000000 on Ultrix) differ. Unmapped addresses
-  // have their own colour.
+  // have their own color.
   logic [16:12] e_col;
   logic [31:2]  e_ridx;
   ce_lutram #(.AW(5), .W(5), .R(1), .B(1), .FWD(LUTRAM_FWD)) u_d_col (

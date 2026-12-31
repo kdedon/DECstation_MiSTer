@@ -57,7 +57,7 @@ tab = []
 for vpn, pfn in zip(sorted(pages), frames):
     wr = vpn >= 0x10000
     tab.append((vpn, pfn, wr))
-    print("page %05x -> %05x colour %02x%s" % (vpn, pfn, pfn & 0x1f, " w" if wr else ""))
+    print("page %05x -> %05x color %02x%s" % (vpn, pfn, pfn & 0x1f, " w" if wr else ""))
 if len(tab) > 63:
     sys.exit("more than 63 pages")
 

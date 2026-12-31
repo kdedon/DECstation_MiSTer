@@ -74,7 +74,7 @@ Values count from 0 in the order given; all zero is the default, a
 | 8 | slot 0: fitted, empty | 38:37 | LoFi: -6, 0, -12, -18 dB |
 | 11:9 | 5000/1xx MB: 32, 48, 64, 96, 128, 8, 16, 112 | 41:40 | 5000/200 MB: SDRAM only, 128, 256, 480 |
 | 12 | SCSI 6: disk, tape | 42 | slot 0 card: HX, CX |
-| 14:13 | 3100 frame buffer: colour, mono, none | 46:44 | 3100 MB: 24, 4, 8, 12, 16, 20 |
+| 14:13 | 3100 frame buffer: color, mono, none | 46:44 | 3100 MB: 24, 4, 8, 12, 16, 20 |
 | 18:16 | network: off, eth0, eth1, wlan0, tap0, macvlan | 48 | disk swap guard: on, off |
 | 20:19 | debug overlay, unless `DEC_NO_DEBUG` | | |
 | 25:21 | zone: as-is, UTC-1 to -12, UTC+1 to +14 | | |

@@ -4,7 +4,7 @@
 //
 // The line read in a cycle is checked the next cycle against pa, the
 // physical word address it was read for: ok when pa's index was the one
-// read (a virtually indexed read of a page whose colour differs is not),
+// read (a virtually indexed read of a page whose color differs is not),
 // hit when ok, valid and the tag matches. Tags keep physical address bits
 // below PB only: a line at or above 2^PB bytes is written invalid and
 // never hits.

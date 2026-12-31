@@ -487,11 +487,11 @@ static void t_bt459() {
 	int f0 = fails;
 	bt_addr(0x200); for (int i = 0; i < 16; i++) rd(BT + 8);           // ID, command regs
 	bt_addr(0x220); rd(BT + 8);
-	bt_addr(0); for (int i = 0; i < 768; i++) wr(BT + 12, rng());       // colour map
+	bt_addr(0); for (int i = 0; i < 768; i++) wr(BT + 12, rng());       // color map
 	bt_addr(0); for (int i = 0; i < 768; i++) rd(BT + 12);
 	bt_addr(0x37); wr(BT + 12, 1); rd(BT + 0); wr(BT + 12, 2); wr(BT + 12, 3); wr(BT + 12, 4); rd(BT + 0);
-	bt_addr(0x100); for (int i = 0; i < 48; i++) wr(BT + 8, rng());     // overlay colours
-	bt_addr(0x181); for (int i = 0; i < 9; i++) wr(BT + 8, rng());      // cursor colours
+	bt_addr(0x100); for (int i = 0; i < 48; i++) wr(BT + 8, rng());     // overlay colors
+	bt_addr(0x181); for (int i = 0; i < 9; i++) wr(BT + 8, rng());      // cursor colors
 	bt_addr(0x100); for (int i = 0; i < 48; i++) rd(BT + 8);
 	bt_addr(0x181); for (int i = 0; i < 9; i++) rd(BT + 8);
 	bt_addr(0x400); for (int i = 0; i < 1024; i++) wr(BT + 8, rng());   // cursor RAM
@@ -513,7 +513,7 @@ static void t_bt459() {
 	// command registers back to their initial values (CR0 kept) for the video tests
 	bt_addr(0x202); wr(BT + 8, 0); wr(BT + 8, 0xc0); wr(BT + 8, 0xff);
 	for (int i = 5; i < 12; i++) wr(BT + 8, 0);
-	result("Bt459: ID, command, colour map, overlay/cursor colours, cursor RAM, signature regs, autoincrement", f0);
+	result("Bt459: ID, command, color map, overlay/cursor colors, cursor RAM, signature regs, autoincrement", f0);
 }
 
 // Video: program a mode, run the scan-out, compare a frame with the reference.
@@ -567,7 +567,7 @@ static void write_ppm(const char *fn, const std::vector<uint32_t> &f) {
 
 static void t_video(bool full, const char *ppm) {
 	int f0 = fails;
-	// palette, cursor colours, a cursor shape
+	// palette, cursor colors, a cursor shape
 	bt_addr(0); for (int i = 0; i < 256; i++) { wr(BT + 12, i); wr(BT + 12, 255 - i); wr(BT + 12, i ^ 0x5a); }
 	bt_addr(0x181); wr(BT + 8, 255); wr(BT + 8, 0); wr(BT + 8, 0); wr(BT + 8, 0); wr(BT + 8, 255);
 	wr(BT + 8, 0); wr(BT + 8, 0); wr(BT + 8, 0); wr(BT + 8, 255);
@@ -653,7 +653,7 @@ static void t_raster(bool native) {
 	              : "raster: the scaler's 1376x1066 (totals, porches, sync widths)", f0);
 }
 
-// Comparator (command register 2 bit 3): colour 7 = (200, 10, 30) under the
+// Comparator (command register 2 bit 3): color 7 = (200, 10, 30) under the
 // cursor's left edge, against each other and the reference level, with and
 // without pedestal and sync on green.
 static void t_sense() {
@@ -733,7 +733,7 @@ static void frames(int n) {           // n vertical syncs (a raster frame is 1.6
 
 static void t_reset() {
 	int f0 = fails;
-	// a lit picture: VRAM pattern, colour 0 not black
+	// a lit picture: VRAM pattern, color 0 not black
 	bt_addr(0); for (int i = 0; i < 256; i++) { wr(BT + 12, i); wr(BT + 12, 255 - i); wr(BT + 12, i ^ 0x5a); }
 	for (unsigned i = 0; i < 128 * 96; i++) { vset(3 * 4096 + i, i); ref.vram[3 * 4096 + i] = i; }
 	wr(INTEN, 1);

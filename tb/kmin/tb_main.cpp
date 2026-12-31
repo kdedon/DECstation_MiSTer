@@ -52,10 +52,10 @@
 //   +iolog=<file>      accesses to physical 0x0C000000 and up: count pc R/W pa data
 //   +iolog_from=<n>    start that log at clock n
 //   +png=<file>        HX frame buffer with its palette at the end
-//   +k1fb=<n>          KN01 frame buffer (HX builds): 0 none (default), 1 mono, 2 colour
+//   +k1fb=<n>          KN01 frame buffer (HX builds): 0 none (default), 1 mono, 2 color
 //   +vpng=<file>       at the end, one more frame of the video output (the
 //                      picture as the scaler gets it, cursor included)
-//   +screen=<file>     KN01 colour frame buffer: the PROM's screen console read
+//   +screen=<file>     KN01 color frame buffer: the PROM's screen console read
 //                      as text (its font from the ROM, +font=<offset> in the KN01
 //                      ROM, default V7.01's) every 10M clocks; +ask, +stop and
 //                      +until also match it, and what they type then goes to
@@ -401,7 +401,7 @@ static void frame_png(const char *pf) {
 	fprintf(stderr, "frame buffer %ux%u (fb_en %d) in %s\n", w, h, top->fb_en, pf);
 }
 
-// The KN01 PROM's screen console as text: colour VRAM, ink where a pixel
+// The KN01 PROM's screen console as text: color VRAM, ink where a pixel
 // is not 0, read as 8 x 15 cells of the ROM's font (one byte a row, bit 0
 // leftmost, from character 0x20) on the grid that matches most cells.
 static std::string k1_screen(const uint8_t *font) {

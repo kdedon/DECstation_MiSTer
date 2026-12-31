@@ -272,7 +272,7 @@ module tb_cx;
       logic [23:0] sa, sb, sc;
       logic [7:0]  v;
       bt_reg(1'b1, 16'h020B, 8'h00, v);              // test register: phase 0
-      for (int c = 1; c < 3; c++) begin              // colours 0x11 and 0x22
+      for (int c = 1; c < 3; c++) begin              // colors 0x11 and 0x22
         access(1'b1, 24'h200000, 4'h1, {24'd0, 8'h11 * 8'(c)}, q);
         access(1'b1, 24'h200004, 4'h1, 32'd0, q);
         for (int k = 0; k < 3; k++) access(1'b1, 24'h20000C, 4'h1, {24'd0, 8'h40 * 8'(c) + 8'(k)}, q);

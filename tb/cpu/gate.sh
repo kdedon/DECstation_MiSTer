@@ -25,7 +25,7 @@ N=1000000; J=4
 while getopts qj: o; do case $o in q) N=100000 ;; j) J=$OPTARG ;; *) exit 2 ;; esac; done
 DIRECTED="branch loaddelay alu muldiv buserr ibeds exc irq irqrfe irqbd bev kuie tlb tlbvec
 	tlbifr tlbwself tlbts tlbtsf tlbtsd random cache cachefill cachesize cachereplay wbflush memtest
-	fpu fputrap fplat ujump jregion cp0cf refill pwsinval cpuid wbdepth colour wbpass pstime"
+	fpu fputrap fplat ujump jregion cp0cf refill pwsinval cpuid wbdepth color wbpass pstime"
 # gxemul has no load delay, no AdES on misaligned stores, no SR.TS, Random
 # per instruction, can't interrupt a delay slot, and records an interrupt
 # with the instruction that unmasked it

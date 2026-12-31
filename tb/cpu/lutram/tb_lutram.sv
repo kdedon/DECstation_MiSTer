@@ -1,4 +1,4 @@
-// Reads soon after a write: FGR, register file, colour table and write buffer
+// Reads soon after a write: FGR, register file, color table and write buffer
 // against plain arrays, with a random clock enable. Counts each case, and fails
 // if one never came. +spaced: the enable never comes on two clocks running,
 // and with +ce_lutram_garbage an MLAB word is random while it is being written.
@@ -7,7 +7,7 @@ module tb_lutram;
   parameter int DEPTH = 4;
   localparam int NG = 9, NC = 6;
   string gname [NG] = '{"FGR single", "FGR double, both halves", "FGR one half, pair read", "register file port a",
-    "register file port b", "colour table", "write buffer", "write buffer, last slot", "write buffer, first after last"};
+    "register file port b", "color table", "write buffer", "write buffer, last slot", "write buffer, first after last"};
   string cname [NC] = '{"next clock", "one clock stopped", "200 or more stopped", "two writes running", "cancelled write shown", "after a cancelled write"};
 
   logic clk = 1'b0;

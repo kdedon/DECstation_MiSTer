@@ -26,7 +26,7 @@
 // (the KN02's), the LEDs from the KN01 CSR; ram_banks counts 4 MB banks.
 // The slots and the 53C94 are not addressed. Its frame buffer,
 // plane mask, PCC and VDAC are kn01_fb on slot 0's port; k1_fbtype
-// (quasi-static: none, mono, colour) fits the frame buffer, which uses
+// (quasi-static: none, mono, color) fits the frame buffer, which uses
 // the HX's VRAM, memory port and scan-out (hx_slot in KN01 mode); without
 // the HX (HX = 0) there is no frame buffer.
 //
@@ -78,7 +78,7 @@ module kmin_core
   input  logic        hx_fitted,
   input  logic        hx_cx,          // slot 0 card is a CX (PMAG-BA), else an HX
   input  logic [1:0]  hx_speed,
-  input  logic [1:0]  k1_fbtype,      // KN01 frame buffer: 0 none, 1 mono, 2 colour
+  input  logic [1:0]  k1_fbtype,      // KN01 frame buffer: 0 none, 1 mono, 2 color
 
   input  logic        rom_load,
   input  logic        rom_wr,

@@ -1,15 +1,15 @@
-// DECstation 3100 (KN01) video: the VFB01 (mono) or VFB02 (colour) frame
-// buffer, the colour plane mask, the DC503 programmable cursor chip (PCC)
+// DECstation 3100 (KN01) video: the VFB01 (mono) or VFB02 (color) frame
+// buffer, the color plane mask, the DC503 programmable cursor chip (PCC)
 // and the Bt478 VDAC (kn01_vdac), on the board's slot 0 port (as
 // hx_slot's: req held until a clock with ack and take; ack and rdata
 // held until that clock). Offsets:
 //   0x000000  plane mask, a byte in lane 0 (write only)
 //   0x100000  PCC, 16-bit registers one per word (write only, read 0)
 //   0x200000  VDAC (kn01_vdac), lane 0
-//   0xC00000  VRAM: colour 1 MB (1024 x 1024, 4 pixels a word, byte 0
+//   0xC00000  VRAM: color 1 MB (1024 x 1024, 4 pixels a word, byte 0
 //             leftmost), mono 256 KB (2048 x 1024, 32 pixels a word, bit 0
 //             leftmost), repeating
-// fb (quasi-static): 0 none, 1 mono, 2 colour. VRAM and the plane mask go
+// fb (quasi-static): 0 none, 1 mono, 2 color. VRAM and the plane mask go
 // to hx_slot in KN01 mode (v_*: its slot port), whose SFB applies the
 // plane mask and whose scan-out reads VRAM; mono VRAM is stored with each
 // line's displayed 128 bytes packed first, byte {a[7], a[17:8], a[6:0]},
@@ -17,7 +17,7 @@
 // buffer VRAM reads 0 and writes are dropped (the PROM's probe).
 //
 // Picture, on clk_pix: the scan-out's pixels (sc_*: the 3100's raster,
-// 1024 x 864 in 1280 x 901 at 69.1968 MHz), the read mask and colour map,
+// 1024 x 864 in 1280 x 901 at 69.1968 MHz), the read mask and color map,
 // the cursor planes over it through overlay entries 4 (B), 8 (A) and 12
 // (both). PCC coordinates are raster positions with the active area at
 // (212, 34), the 3100's sync and blanking. A register written while the
@@ -26,7 +26,7 @@
 // pixels; a maximum equal to the minimum gives one line or 4 pixels, as
 // the PROM and the specification's video interrupt set it), the test flip-flop (CRSRTST), VINT on region 2's rising edge
 // (cleared by vint_clr), the VDAC comparators sampled from the output
-// colour while region 1 is on.
+// color while region 1 is on.
 //
 // csr: CRSRTST, VINT, MONO, VBGTRG, VRGTRG, VRGTRB for the CSR; without a
 // frame buffer MONO and VRGTRB read 1 (MAME's "none" sense).
@@ -178,7 +178,7 @@ module kn01_fb (
   // ---------------------------------------------------------------- picture
   // On clk_pix. The PCC's registers, the cursor's overlay entries, the
   // read mask, mono and none cross as one word (in use as soon as it arrives);
-  // the colour map and sprite arrays are dual-clock RAMs.
+  // the color map and sprite arrays are dual-clock RAMs.
   localparam int PW = 16 + 6 * 11 + 4 * 9 + 3 * 24 + 8 + 2;
   // Justification: (reg-a) overlay entries 4, 8 and 12 (the cursor's).
   logic [23:0] ov4, ov8, ov12;
@@ -226,7 +226,7 @@ module kn01_fb (
     end
   end
 
-  // Stage 2: comparisons, the sprite rows and the colour map.
+  // Stage 2: comparisons, the sprite rows and the color map.
   wire [10:0] dx = x1 - p_xpos;
   wire [10:0] dy = y1 - p_ypos;
   // Justification: (reg-b) the comparisons and lookups of stage 1's

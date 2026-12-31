@@ -70,7 +70,7 @@ assign BUTTONS = 0;
 //   8     slot 0: frame buffer, empty
 //   11:9  memory (5000/1xx): 32, 48, 64, 96, 128, 8 (2 x 4 MB), 16, 112 MB
 //   12    SCSI ID 6: disk, tape (S7 mounts it)
-//   14:13 frame buffer (3100): colour (VFB02), mono (VFB01), none
+//   14:13 frame buffer (3100): color (VFB02), mono (VFB01), none
 //   15    unused
 //   18:16 network: off, eth0, eth1, wlan0, tap0, macvlan (Main's DEC
 //         support, ring at 0x30800000)
@@ -144,7 +144,7 @@ localparam CONF_STR = {
 	"P2O[20:19],Debug overlay,Off,SCSI,CPU;",
 `endif
 
-	"H6P4O[14:13],Frame buffer,Colour,Mono,None;",
+	"H6P4O[14:13],Frame buffer,Color,Mono,None;",
 	"H5P4O[8],Slot 0,Frame buffer,Empty;",
 	"H0P4O[42],Frame buffer,HX 1280x1024,CX 1024x864;",
 	"H0P4O[5:4],Video speed,Auto,12.5 MHz,25 MHz,Fast;",

@@ -1,10 +1,10 @@
 // DECstation 3100 video DAC (Bt478) host registers: the boot ROM's
-// power-up test writes and reads back its colour and overlay maps.
+// power-up test writes and reads back its color and overlay maps.
 // Registers one per word, data in bits 7:0, addr = word offset:
 //   0 address (write mode), 3 address (read mode), 4 overlay write
 //     address, 7 overlay read address: all one address register; writing
 //     it, or reading it, starts at red
-//   1 colour map, 256 x RGB: red, green, blue, then the next entry
+//   1 color map, 256 x RGB: red, green, blue, then the next entry
 //     (MAME's order: writing the address does not preload a read)
 //   2 pixel read mask
 //   5 overlay map, 16 x RGB, at address[3:0]
@@ -12,7 +12,7 @@
 // An access takes two clocks (rdy on the second): the map is a registered
 // read. The address and component step on the second clock.
 // For the picture, an entry written whole (red and green held, the write
-// of blue completes it, as in the Bt478) comes out on pal_we (colour map)
+// of blue completes it, as in the Bt478) comes out on pal_we (color map)
 // or ovl_we (overlay) with its index and {red, green, blue}, a clock after
 // the blue write; mask is the read mask.
 `default_nettype none
@@ -38,7 +38,7 @@ module kn01_vdac (
   logic [7:0] ar;
   logic [1:0] rgb;
 
-  // one byte per component: the colour map at {component, address}
+  // one byte per component: the color map at {component, address}
   // (0-767), the overlay map at 768 + {component, address[3:0]}
   logic [9:0] idx;
   assign idx = addr == 3'd5 ? {4'b1100, rgb, ar[3:0]} : {rgb, ar};

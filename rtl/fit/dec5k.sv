@@ -60,7 +60,7 @@ module dec5k #(
   input  logic [1:0]  cfg_k2mem,    // KN02: SDRAM only (S), 128, 256, 480 MB
   input  logic [2:0]  cfg_k1mem,    // KN01: 24, 4, 8, 12, 16, 20 MB (4 MB banks)
   input  logic        cfg_k1_2100,  // KN01: a 2100 (12.5 MHz Authentic), else a 3100
-  input  logic [1:0]  cfg_k1fb,     // KN01 frame buffer: colour, mono, none
+  input  logic [1:0]  cfg_k1fb,     // KN01 frame buffer: color, mono, none
   input  logic [15:0] sdram_sz,     // hps_io: 15 valid, 14 not a size, 1:0 3 128 MB, 2 64, 1 32
   input  logic        cfg_hx,       // a frame buffer in slot 0
   input  logic        cfg_cx,       // that frame buffer is a CX (PMAG-BA), else an HX

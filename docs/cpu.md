@@ -92,8 +92,8 @@ Five stages, F D E M W, with one stall for all of them.
 - Direct-mapped, write-through, one-word lines, physically tagged.
 - Software sizes and flushes the caches by physical address, so the index
   must be physical. Reads of mapped addresses start with a predicted index
-  for bits 16:12 (the colour): a fetch in sequence uses the previous
-  fetch's; a branch target, a load or a store uses the colour last seen for
+  for bits 16:12 (the color): a fetch in sequence uses the previous
+  fetch's; a branch target, a load or a store uses the color last seen for
   its page, from a 32-entry table per cache. A wrong guess costs one cycle:
   the first access to a page, or two pages in use that share a table entry
   (fetch: virtual bits 16:12; data: bit 16 XOR bit 28, and 15:12).

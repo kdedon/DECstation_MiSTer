@@ -258,7 +258,7 @@ module tb_sys #(
   );
 
   // perf counters (simulation only), per CPU cycle (en). Stalls, exclusive,
-  // first match: 2 irefill bus 3 drefill bus 4 colour reread (I or D)
+  // first match: 2 irefill bus 3 drefill bus 4 color reread (I or D)
   //  5 read waits for wbuf drain 6 dmiss/uncached read wait 7 imiss wait
   //  8 wbuf full 9 mul/div 10 fpu 11 other.  0 cycles 1 adv
   //  12 retired 13 nops retired 14 stores pushed 15 irefills 16 drefills

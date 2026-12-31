@@ -411,7 +411,7 @@ module tb_k2bus;
     wr(32'h1E00_0000, 32'h0000_0400, 4'h3);
     expect_rd(32'h1E00_0000, 32'h0000_8801, 1'b0, "KN01 CSR cleared");
     if (timeout_irq) begin $display("FAIL KN01 sets the KN02-BA timeout"); errors++; end
-    // the frame buffer's CSR bits: colour, comparators, CRSRTST, VINT
+    // the frame buffer's CSR bits: color, comparators, CRSRTST, VINT
     k1_fb = 6'b110110;
     @(posedge clk iff en);
     expect_rd(32'h1E00_0000, 32'h0000_9206, 1'b0, "KN01 CSR frame buffer bits");

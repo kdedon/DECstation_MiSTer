@@ -1,5 +1,5 @@
 // kn01_vdac against a model of its registers (and the whole entries it
-// gives the picture): colour map, overlay map,
+// gives the picture): color map, overlay map,
 // address and component order, read mask, two clocks per access.
 `timescale 1ns/1ps
 `default_nettype none
@@ -46,7 +46,7 @@ module tb_vdac;
 
   initial begin
     repeat (3) @(posedge clk); rst_n = 1'b1;
-    // the whole colour map, then the overlay map, through the write address
+    // the whole color map, then the overlay map, through the write address
     wr(3'd0, 8'd0);
     for (int i = 0; i < 256; i++) for (int c = 0; c < 3; c++) begin
       cmap[i][c] = 8'(i * 7 + c * 85 + 3); wr(3'd1, cmap[i][c]);
@@ -61,7 +61,7 @@ module tb_vdac;
     if (n_pw != 256 || n_ow != 16) begin $display("FAIL entries out: %0d, %0d", n_pw, n_ow); errors++; end
     for (int i = 0; i < 256; i++)
       if (pcopy[i] !== {cmap[i][0], cmap[i][1], cmap[i][2]}) begin
-        $display("FAIL colour entry %0d out: %h", i, pcopy[i]); errors++;
+        $display("FAIL color entry %0d out: %h", i, pcopy[i]); errors++;
       end
     for (int i = 0; i < 16; i++)
       if (ocopy[i] !== {omap[i][0], omap[i][1], omap[i][2]}) begin
@@ -71,7 +71,7 @@ module tb_vdac;
     wr(3'd3, 8'd200);
     expect_rd(3'd3, 8'd200, "read address");
     for (int i = 200; i < 256; i++) for (int c = 0; c < 3; c++)
-      expect_rd(3'd1, cmap[i][c], "colour map");
+      expect_rd(3'd1, cmap[i][c], "color map");
     expect_rd(3'd0, 8'd0, "address wraps");
     wr(3'd7, 8'd3);
     for (int i = 3; i < 16; i++) for (int c = 0; c < 3; c++)
@@ -85,7 +85,7 @@ module tb_vdac;
     expect_rd(3'd0, 8'd9, "address mid-entry");
     expect_rd(3'd1, 8'hEE, "red after address read");
     expect_rd(3'd6, 8'd0, "register 6");
-    if (errors == 0) $display("PASS kn01_vdac: %0d reads (colour map, overlay, address order, mask, entries out)", n);
+    if (errors == 0) $display("PASS kn01_vdac: %0d reads (color map, overlay, address order, mask, entries out)", n);
     else             $display("FAIL kn01_vdac: %0d errors", errors);
     $finish;
   end

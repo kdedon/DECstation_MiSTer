@@ -82,7 +82,7 @@ All are `make -C tb/kmin <target>`.
 | `kn02smoke` | 5000/200 ROM banner and serial tests; 6 minutes | KN02 ROMs |
 | `kn02prom` | 5000/200 ROM to `>>`, no test failed, `printenv` typed; 50 minutes | KN02 ROMs |
 | `kn01prom` | 3100 ROM from power-on to `>>` on serial, `printenv` typed; 80 minutes | KN01 ROM |
-| `kn01fbprom` | the same on the colour frame buffer and keyboard; about 3 hours | KN01 ROM |
+| `kn01fbprom` | the same on the color frame buffer and keyboard; about 3 hours | KN01 ROM |
 | `k2bus` | address maps and error registers of all three boards | |
 | `sysio` | every bus access gives exactly one device access, back to back | |
 | `lance` | Ethernet and its DMA: rings, filter, loopback, errors | |
@@ -101,7 +101,7 @@ All are `make -C tb/kmin <target>`.
 | `kbdmouse` | VSXXX-AA mouse protocol | |
 | `kbd401` | LK401 on its own ROM: power-up, ID, keys, bursts of keys; 10 minutes | `KROM=<4 KB ROM>` |
 | `beeper` | keyboard beeper levels and period | |
-| `vdac`, `kn01fb` | 3100 colour map; frame buffer, sprite, interrupt and picture | |
+| `vdac`, `kn01fb` | 3100 color map; frame buffer, sprite, interrupt and picture | |
 | `hxddr` | the HX's DDR3 port and ROM loader | |
 
 ROM file names:

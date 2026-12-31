@@ -7,8 +7,8 @@ Ultrix 4.5 with DECwindows and, on the 5000/200, DEC OSF/1 2.0. The
 
 | Model | CPU clock | Memory | Screen |
 |---|---|---|---|
-| 2100 | 12.5 MHz | 4 to 24 MB | Built-in, colour or mono |
-| 3100 | 16.67 MHz | 4 to 24 MB | Built-in, colour or mono |
+| 2100 | 12.5 MHz | 4 to 24 MB | Built-in, color or mono |
+| 3100 | 16.67 MHz | 4 to 24 MB | Built-in, color or mono |
 | 5000/1xx | 20, 25 or 33 MHz: the 5000/120, /125 and /133 | 8 to 128 MB | HX or CX card |
 | 5000/200 | 25 MHz | up to 480 MB | HX or CX card |
 
@@ -175,7 +175,7 @@ A start-up MGL, for files the `bootN` names don't cover:
 
 | Item | Choices |
 |---|---|
-| Frame buffer (3100, 2100) | Colour, Mono, None. None puts the console on the serial port |
+| Frame buffer (3100, 2100) | Color, Mono, None. None puts the console on the serial port |
 | Slot 0 (5000) | Frame buffer, Empty. Empty puts the console on the serial port |
 | Frame buffer (5000) | HX (PMAGB-BA, 1280x1024), CX (PMAG-BA, 1024x864) |
 | Video speed | drawing speed of the HX or CX: Auto (the model's own), 12.5 MHz (as in a 5000/1xx), 25 MHz (as in a 5000/200), Fast |

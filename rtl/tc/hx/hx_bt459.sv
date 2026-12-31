@@ -4,23 +4,23 @@
 // comparator added.
 //
 // CPU side: port 0 address low, 1 address high, 2 indirect register,
-// 3 colour map; the byte is wd (data lane 0 on the HX). sel is held until
+// 3 color map; the byte is wd (data lane 0 on the HX). sel is held until
 // done (one clock): writes the clock after sel, reads one later.
 // Indirect space per the data sheet:
-//   $0100-$010F overlay colours, $0181-$0183 cursor colours (R,G,B cycles)
+//   $0100-$010F overlay colors, $0181-$0183 cursor colors (R,G,B cycles)
 //   $0200 ID ($4A), $0201-$020F command, mask, test and signature registers,
 //   $0220 revision ($B0), $0300 cursor command, $0301-$030C cursor and window
 //   position and size, $0400-$07FF cursor RAM (64x64x2, four pixels per
 //   byte, leftmost in D7:D6)
-// The address register auto-increments; colours use an R,G,B counter that
+// The address register auto-increments; colors use an R,G,B counter that
 // an access to port 0 or 1 resets.
 //
 // Pixel side: pix with act (BLANK* high), de/hs/vs and the active-area
 // position px/py, on ce; RGB and de/hs/vs come out four ce later. The
-// colour map and cursor RAM are dual-clock; the other registers it uses
-// (overlay colour 0, cursor colours, command, masks, cursor and window)
+// color map and cursor RAM are dual-clock; the other registers it uses
+// (overlay color 0, cursor colors, command, masks, cursor and window)
 // cross as one word and take effect as vertical sync starts. Pixel
-// read and blink masks, overlay colour 0 as background (CR05), 64x64
+// read and blink masks, overlay color 0 as background (CR05), 64x64
 // cursor in normal and X Windows mode, cross hair with window, OR/XOR and
 // blink. Overlay inputs are tied low, as the HX wires them; no zoom, pan
 // or interleave.
@@ -63,7 +63,7 @@ module hx_bt459 #(
   output logic        done,
   output logic [7:0]  rd,
 
-  output logic        pal_we,       // colour map entry written
+  output logic        pal_we,       // color map entry written
   output logic [7:0]  pal_wa,
   output logic [23:0] pal_wd,
 
@@ -91,7 +91,7 @@ module hx_bt459 #(
   // ------------------------------------------------------------------
   // CPU side
   // ------------------------------------------------------------------
-  // Justification: (reg-a) address register, colour cycle, staged red and
+  // Justification: (reg-a) address register, color cycle, staged red and
   // green, control and cursor registers, test result and signature.
   logic [11:0] a;
   logic [1:0]  cnt;
@@ -126,9 +126,9 @@ module hx_bt459 #(
   wire [23:0] rgb_wd  = {red_q, grn_q, wd};
   wire [4:0]  aux_idx = {a[7], a[3:0]};
 
-  // Palette 256x24, overlay and cursor colours 32x24 (0-15 overlay, 17-19
-  // cursor colours 1-3), cursor RAM 1024x8; a copy each for CPU reads. The
-  // pixel side reads only overlay colour 0 and the cursor colours, so only
+  // Palette 256x24, overlay and cursor colors 32x24 (0-15 overlay, 17-19
+  // cursor colors 1-3), cursor RAM 1024x8; a copy each for CPU reads. The
+  // pixel side reads only overlay color 0 and the cursor colors, so only
   // those four are registers; the CPU reads its copy in MLAB.
   // pal_pix and cur_pix are dual-clock RAMs: a read that meets a write can
   // give a wrong entry for that one read; only the picture and the
@@ -136,7 +136,7 @@ module hx_bt459 #(
   logic [23:0] pal_pix [256];
   logic [23:0] pal_cpu [256];
   (* ramstyle = "MLAB, no_rw_check" *) logic [23:0] aux_cpu [32];
-  logic [3:0][23:0] aux_pix;        // [0] overlay colour 0, [3:1] cursor colours 1-3
+  logic [3:0][23:0] aux_pix;        // [0] overlay color 0, [3:1] cursor colors 1-3
   logic [7:0]  cur_pix [1024];
   logic [7:0]  cur_cpu [1024];
   logic [23:0] pal_cq;
@@ -214,7 +214,7 @@ module hx_bt459 #(
     end
   end
 
-  // Only colour writes (colour map, overlay and cursor colours) stage red
+  // Only color writes (color map, overlay and cursor colors) stage red
   // and green.
   wire rgb_wr = do_wr && (port == 2'd3 || (port == 2'd2 && is_rgbr));
   always_ff @(posedge clk) begin
@@ -275,8 +275,8 @@ module hx_bt459 #(
   wire p_rst_n;
   hx_sync u_s_rst (.clk(clk_pix), .d(rst_n), .q(p_rst_n));
 
-  // The registers the pixel side uses, as one word: overlay colour 0 and
-  // the cursor colours, CR0, CR2, read mask, blink mask, interleave, test,
+  // The registers the pixel side uses, as one word: overlay color 0 and
+  // the cursor colors, CR0, CR2, read mask, blink mask, interleave, test,
   // and the cursor registers $0300-$030C.
   localparam int RW = 4 * 24 + 6 * 8 + 13 * 8;
   wire [RW-1:0] reg_d = {aux_pix, ctl[1], ctl[3], ctl[4], ctl[6], ctl[10], ctl[11],
@@ -310,7 +310,7 @@ module hx_bt459 #(
   wire [12:0][7:0] p_crs = reg_c[103:0];
 
   wire [1:0]  p_blink = c_cr0[3:2];           // CR03-02 blink rate
-  wire        p_ov0en = c_cr0[5];             // CR05 overlay colour 0
+  wire        p_ov0en = c_cr0[5];             // CR05 overlay color 0
   wire        p_sync  = c_cr2[7];             // CR27 sync on green
   wire        p_ped   = c_cr2[6];             // CR26 pedestal
   wire        p_xovl  = c_cr2[2];             // CR22 X Windows overlay
@@ -426,7 +426,7 @@ module hx_bt459 #(
     end
   end
 
-  // Stage 3: cursor code, overlay or cursor colour.
+  // Stage 3: cursor code, overlay or cursor color.
   logic [1:0] cb_raw;
   always_comb begin
     unique case (sub2)
@@ -443,7 +443,7 @@ module hx_bt459 #(
   wire [1:0] mix_code = p_ccr[3] ? (ram_code | xh_code) : (ram_code ^ xh_code);
   wire [1:0] code     = (p_ccr[0] && !blink_on) ? 2'b00 : mix_code;
 
-  logic [23:0] rgb3;                // DAC data: overlay or cursor colour, else palette
+  logic [23:0] rgb3;                // DAC data: overlay or cursor color, else palette
   logic [3:0]  syn3;
   logic [1:0]  ph3;
   logic        cl3;

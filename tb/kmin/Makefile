@@ -35,7 +35,7 @@
 #   make k2bus        kmin_bus as the KN02 (map, aux area, CSR, ERRADR, CHKSYN) and the KN02-BA
 #   make kn02smoke    the 5000/200: KN02-AA PROM banner and DZ tests; kn02prom: to >> (long)
 #   make kn01prom     the 3100: the KN01 PROM from a cold start to >> on DZ line 3, then printenv (long)
-#   make kn01fbprom   the same with the colour frame buffer: >> and printenv on the screen (long)
+#   make kn01fbprom   the same with the color frame buffer: >> and printenv on the screen (long)
 #   make rtcrate      RTC periodic interrupt through the IOASIC: period in 100 MHz clocks, none lost
 ROOT := $(abspath ../..)
 include $(ROOT)/rtl/cpu/sources.mk
@@ -299,7 +299,7 @@ kn01prom: obj_nohx/Vkmin_core
 		else echo "FAIL kn01 PROM"; fi; \
 	else echo "PASS kn01 PROM skipped (no KN01 ROM)"; fi
 
-# The 3100 with the colour frame buffer (HX build): as kn01prom, but the
+# The 3100 with the color frame buffer (HX build): as kn01prom, but the
 # console is the screen: the language answered and printenv typed on the
 # keyboard, the screen read as text (obj/k1fbprom.scr) and its last
 # picture (obj/k1fbprom.png). The power-up tests 7 and 6 test the frame
@@ -311,9 +311,9 @@ kn01fbprom: obj/Vkmin_core
 			+console=obj/k1fbprom.con +lines=obj/k1fbprom.lines >obj/k1fbprom.out 2>&1; \
 		if grep -qx "7\.\.6\.\.5\.\.4\.\.3\.\.2\.\.1\.\.0" obj/k1fbprom.scr && \
 		   grep -q ">>" obj/k1fbprom.scr && grep -q "osconsole=" obj/k1fbprom.scr; then \
-			echo "PASS kn01 PROM, colour frame buffer (cold start, power-up tests, >> and printenv on the screen)"; \
-		else echo "FAIL kn01 PROM, colour frame buffer"; fi; \
-	else echo "PASS kn01 PROM, colour frame buffer skipped (no KN01 ROM)"; fi
+			echo "PASS kn01 PROM, color frame buffer (cold start, power-up tests, >> and printenv on the screen)"; \
+		else echo "FAIL kn01 PROM, color frame buffer"; fi; \
+	else echo "PASS kn01 PROM, color frame buffer skipped (no KN01 ROM)"; fi
 
 # the DC7085 (KN02 DZ) against a host on its lines
 obj_dz/Vtb_dz: $(ROOT)/rtl/kmin/kmin_dz.sv tb_dz.sv

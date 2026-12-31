@@ -1,5 +1,5 @@
 # Physically indexed caches: a mapped page whose index bits above the page
-# (colour) differ from its frame's reads the physical line. 0x00041000 maps
+# (color) differ from its frame's reads the physical line. 0x00041000 maps
 # frame 0x52000. The I- and D-cache lines are filled through kseg0, memory
 # is then changed through kseg1, and the mapped access must hit the stale
 # lines. A mapped store must update the kseg0 view's line.

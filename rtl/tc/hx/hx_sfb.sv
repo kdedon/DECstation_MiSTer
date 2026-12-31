@@ -139,7 +139,7 @@ module hx_sfb #(
   logic        j1;                  // a line pixel or simple word: one word, computed in S_PREP
   logic [18:0] jq;                  // first word
   logic [2:0]  jn;                  // step within a stipple or copy
-  logic [39:0] jmask, jcol;         // stipple: pixel mask and colour bits
+  logic [39:0] jmask, jcol;         // stipple: pixel mask and color bits
   logic [63:0] jdata;               // simple: data
   logic [7:0]  jbe;                 // simple: byte enables
   logic [31:0] jcmask;              // copy destination: data word, bytes in address order

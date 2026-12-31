@@ -1,9 +1,9 @@
 // The DECstation 3100's video (kn01_fb) on hx_slot in KN01 mode, against
 // a DDRAM-style memory model: the VDAC's maps written and read back;
-// colour VRAM word, halfword and byte accesses with plane masks against a
+// color VRAM word, halfword and byte accesses with plane masks against a
 // reference, aliased through the 4 MB window; the picture (1024x864, the
-// colour map through the read mask) against VRAM; the PCC's sprite over
-// it in the overlay colours; region 2's video interrupt once a frame,
+// color map through the read mask) against VRAM; the PCC's sprite over
+// it in the overlay colors; region 2's video interrupt once a frame,
 // cleared from the CSR; the test flip-flop; the VDAC comparators sampled
 // in region 1 from overlay 12 with both planes forced; then mono VRAM
 // (bit 0 leftmost, the undisplayed half kept) and its picture; then no
@@ -129,7 +129,7 @@ module tb_kn01fb;
     wr(PCC + 24'(4 * n), {16'd0, d}, 4'h3);
   endtask
 
-  // the reference: colour map, overlay, VRAM bytes
+  // the reference: color map, overlay, VRAM bytes
   logic [23:0] pal [256];
   logic [23:0] ovl [16];
   logic [7:0]  vref [0:(1 << 20) - 1];
@@ -178,7 +178,7 @@ module tb_kn01fb;
     do @(posedge clk); while (cap);
   endtask
 
-  // colour expected at a pixel: the frame buffer through mask and map,
+  // color expected at a pixel: the frame buffer through mask and map,
   // under the sprite at (sx, sy) (screen coordinates) when on
   logic [15:0] spa [16], spb [16];
   task automatic check_frame(input string what, input logic mono_fb, input logic spr_on,
@@ -235,7 +235,7 @@ module tb_kn01fb;
     wr(VD + 24'hC, 32'd200, 4'h1);
     for (int i = 0; i < 3; i++) begin
       rd(VD + 24'h4, q);
-      check("VDAC colour map read", {24'd0, q[7:0]}, {24'd0, pal[200][8 * (2 - i) +: 8]});
+      check("VDAC color map read", {24'd0, q[7:0]}, {24'd0, pal[200][8 * (2 - i) +: 8]});
     end
     wr(VD + 24'h1C, 32'd12, 4'h1);
     for (int i = 0; i < 3; i++) begin
@@ -243,7 +243,7 @@ module tb_kn01fb;
       check("VDAC overlay read", {24'd0, q[7:0]}, {24'd0, ovl[12][8 * (2 - i) +: 8]});
     end
 
-    // ---------------------------------------------------------- colour VRAM
+    // ---------------------------------------------------------- color VRAM
     // VRAM is cleared after the reset
     for (int i = 0; i < (1 << 20); i++) vref[i] = 8'd0;
     rd(VR + 24'h12344, q); check("VRAM cleared", q, 32'd0);
@@ -277,10 +277,10 @@ module tb_kn01fb;
         for (int j = 0; j < 4; j++) vref[y * 1024 + x + j] = d[8 * j +: 8];
       end
     grab;
-    check_frame("colour", 1'b0, 1'b0, 0, 0, 8'hFF);
+    check_frame("color", 1'b0, 1'b0, 0, 0, 8'hFF);
     wr(VD + 24'h8, 32'h3C, 4'h1);
     grab;
-    check_frame("colour, read mask 3C", 1'b0, 1'b0, 0, 0, 8'h3C);
+    check_frame("color, read mask 3C", 1'b0, 1'b0, 0, 0, 8'h3C);
     wr(VD + 24'h8, 32'hFF, 4'h1);
 
     // ---------------------------------------------------------- PCC sprite
@@ -344,7 +344,7 @@ module tb_kn01fb;
     vdac_map(1'b1, 8'd12, 24'h0A64C8);
     repeat (1700000) @(posedge clk);
     check("comparators, overlay 12 0a64c8", {29'd0, csr[2:0]}, 32'd4);
-    check("MONO with colour", {31'd0, csr[3]}, 32'd0);
+    check("MONO with color", {31'd0, csr[3]}, 32'd0);
     pcc(0, 16'h0000);
 
     // ---------------------------------------------------------- mono
@@ -388,7 +388,7 @@ module tb_kn01fb;
     rd(VD + 24'h8, q);
     check("no frame buffer: VDAC", {24'd0, q[7:0]}, 32'h5A);
 
-    if (errors == 0) $display("PASS kn01 frame buffer (VDAC, colour VRAM and plane mask, picture, sprite, VINT, CRSRTST, comparators, mono, none)");
+    if (errors == 0) $display("PASS kn01 frame buffer (VDAC, color VRAM and plane mask, picture, sprite, VINT, CRSRTST, comparators, mono, none)");
     else             $display("FAIL kn01 frame buffer: %0d errors", errors);
     $finish;
   end
