@@ -27,10 +27,10 @@ also have the LoFi audio card.
 | 3100: DECwindows login, 1024x864 | 3100: Session Manager and DECterm |
 | ![5000/200 desktop](docs/img/5000-200-desktop.png) | ![5000/1xx desktop](docs/img/5000-1xx-desktop.png) |
 | 5000/200 with the HX, 1280x1024 | 5000/1xx with the HX: DECterm and xclock |
-| ![Windows NT programs](docs/img/5000-nt-apps.png) | ![Windows NT Program Manager](docs/img/5000-nt-program-manager.png) |
-| 5000/200 with the CX: Windows NT 3.5 | Windows NT: Program Manager |
-| ![DEC OSF/1 desktop](docs/img/5000-osf1-desktop.png) | |
-| 5000/200 with the HX: DEC OSF/1 2.0 | |
+| ![Windows NT programs](docs/img/5000-nt-apps.png) | ![Sprite](docs/img/5000-sprite.png) |
+| 5000/200 with the CX: Windows NT 3.5 | 5000/200 with the CX: Sprite |
+| ![Windows NT Program Manager](docs/img/5000-nt-program-manager.png) | ![DEC OSF/1 desktop](docs/img/5000-osf1-desktop.png) |
+| Windows NT: Program Manager | 5000/200 with the HX: DEC OSF/1 2.0 |
 
 ## Requirements
 
