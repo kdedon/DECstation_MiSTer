@@ -8,6 +8,9 @@
 # Enter; add @28. Characters other than lower case letters, digits, space
 # and - = [ ] ; ' , . / \ ` (and their shifted forms) are skipped.
 import fcntl, os, struct, sys, time
+# runs only on the MiSTer: never open a keyboard on any other machine
+if not (os.path.exists('/tmp/CORENAME') and os.path.exists('/media/fat/MiSTer')):
+    sys.exit('not on the MiSTer: no keyboard')
 
 EV_SYN, EV_KEY = 0, 1
 SHIFT = 42
