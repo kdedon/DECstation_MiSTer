@@ -14,7 +14,9 @@
 // disabled (MERR), a frame under way at STOP dropped, short frames padded,
 // transmit frames cut by reset, STOP or an underflow dropped, an underflow's
 // BUFF, UFLO, ERR and TINT, a cut loopback frame never with a good FCS,
-// STOP and reset on every clock of a short frame. Prints PASS or FAIL.
+// STOP and reset on every clock of a short frame, the next descriptor read
+// before one is handed back, BABL past 1518 bytes, a frame received across
+// STOP and INIT never delivered. Prints PASS or FAIL.
 #include "Vkmin_ioasic.h"
 #include "Vkmin_ioasic___024root.h"
 #include "verilated.h"
@@ -43,6 +45,9 @@ static int mem_wait = -1;
 static uint64_t mem_words;
 static int init_reads;                  // of the first word of the initialisation block
 static uint64_t tmd1_w, tmd3_w;         // clock of the last write to TMD1, TMD3 of descriptor 0
+static uint64_t tmd1_w0, ntmd1_r;       // the first write to it, the last read of descriptor 1's TMD1
+static int tmd1_n;                      // writes to it
+static bool rxbuf_w;                    // a write into the receive buffers
 
 static void mem_cycle() {
 	top->dma_ack = 0;
@@ -53,10 +58,12 @@ static void mem_cycle() {
 			u32 m = 0;
 			for (int i = 0; i < 4; i++) if (top->dma_be >> i & 1) m |= 0xffu << (8 * i);
 			mem[a] = (mem[a] & ~m) | (top->dma_wdata & m);
-			if (a == (0x00200000 + 2 * 0x202) >> 2) tmd1_w = cyc;
+			if (a == (0x00200000 + 2 * 0x202) >> 2) { tmd1_w = cyc; if (!tmd1_n++) tmd1_w0 = cyc; }
 			if (a == (0x00200000 + 2 * 0x206) >> 2) tmd3_w = cyc;
+			if (a >= (0x00200000 + 0x8000) >> 2 && a < (0x00200000 + 0x10000) >> 2) rxbuf_w = true;
 		}
 		else if (a == 0x00200000 >> 2) init_reads++;
+		else if (a == (0x00200000 + 2 * 0x20A) >> 2) ntmd1_r = cyc;
 		top->dma_rdata = mem[a];
 		top->dma_ack = 1;
 		mem_wait = -1;
@@ -510,6 +517,49 @@ int main(int argc, char **argv) {
 		csr_w(0, 0x0004);
 	}
 
+	// ---------------------------------------------------- STOP, INIT and STRT under a frame from the network
+	// (k 0) or one being written to the ring (k 1): the next frame is the first delivered
+	for (int k = 0; k < 2; k++) {
+		for (int i = 0; i < 8; i++) rmd(i, 0x4000 + 0x601 * i, 1536, true);
+		start(0x0000);
+		rxbuf_w = false;
+		rxq.push_back(pattern(k ? 600 : 1514, 35 + k));
+		for (int n = 0; n < 100000 && (k ? !rxbuf_w : rx_cur.empty() || rx_pos < 100); n++) tick();
+		bool under = k ? rxbuf_w && (lr16(RDR + 2) & 0x8000) : !rx_cur.empty();
+		start(0x0000);
+		auto f = pattern(80, 37 + k);
+		rxq.push_back(f);
+		CHECK(wait_csr0(0x0400), "STOP %d: no RINT, csr0 %04x", k, csr_r(0));
+		for (int n = 0; n < 2000; n++) tick();
+		CHECK(under, "STOP %d: no frame under way at STOP", k);
+		CHECK(lr16(RDR + 6) == 84 && bufr(0x4000, 80) == f, "STOP %d: the new frame first: %d, expected 84", k, lr16(RDR + 6));
+		CHECK(lr16(RDR + 8 + 2) & 0x8000, "STOP %d: a second frame, rmd1 %04x", k, lr16(RDR + 8 + 2));
+		csr_w(0, 0x0004);
+	}
+
+	// ---------------------------------------------------- BABL past 1518 bytes, the frame still sent whole
+	{
+		start(0x0000);
+		std::vector<std::vector<u8>> want;
+		for (int k = 0; k < 2; k++) {
+			auto f = pattern(1518 + k, 40 + k);
+			bufw(0x2000 + 0x800 * k, f);
+			tmd(k, 0x2000 + 0x800 * k, f.size(), true, true);
+			want.push_back(f);
+			csr_w(0, 0x0008 | 0x0040);
+			CHECK(wait_csr0(0x0200), "%d bytes: no TINT", (int) f.size());
+			u16 c = csr_r(0);
+			CHECK((c & 0x4000) == (k ? 0x4000 : 0), "%d bytes: BABL: %d, expected %d", (int) f.size(), c >> 14 & 1, k);
+			if (k) CHECK((c & 0x8080) == 0x8080, "BABL: ERR, INTR: csr0 %04x", c);
+			csr_w(0, 0x4000 | 0x0200 | 0x0040);
+		}
+		for (int n = 0; n < 2000; n++) tick();
+		CHECK(txf == want, "BABL: %zu frames, the second %zu bytes", txf.size(), txf.size() > 1 ? txf[1].size() : 0);
+		CHECK(!(csr_r(0) & 0x4000), "BABL not cleared");
+		txf.clear();
+		csr_w(0, 0x0004);
+	}
+
 	// ---------------------------------------------------- transmit poll without TDMD
 	{
 		start(0x0000);
@@ -570,8 +620,12 @@ int main(int argc, char **argv) {
 		for (int i = 0; i < 8; i++) rmd(i, 0x4000 + 0x600 * i, 1536, true);
 		tmd(0, 0x1000, 40, true, false); tmd(1, 0x1100, 40, false, true, false);
 		start(0x0004 | 0x0040);
+		tmd1_n = 0; ntmd1_r = 0;
 		csr_w(0, 0x0008 | 0x0040);
 		CHECK(wait_csr0(0x0400), "underflow RINT, csr0 %04x", csr_r(0));
+		CHECK(tmd1_n == 1, "underflow: TMD1 written %d times, expected 1", tmd1_n);
+		CHECK(ntmd1_r && ntmd1_r < tmd1_w0, "underflow: next TMD1 read at %llu, TMD1 handed back at %llu",
+		      (unsigned long long) ntmd1_r, (unsigned long long) tmd1_w0);
 		CHECK(lr16(RDR + 2) == 0x4b00 && lr16(RDR + 6) == 41, "underflow rmd1 %04x mcnt %d", lr16(RDR + 2), lr16(RDR + 6));
 		CHECK(bufr(0x4000, 40) == f, "underflow data");
 		CHECK(txf.empty() && tx_cur.empty(), "underflow went to the network");

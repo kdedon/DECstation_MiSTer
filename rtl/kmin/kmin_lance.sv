@@ -21,9 +21,11 @@
 //
 // Transmit: an owned descriptor's buffer goes out on tx_* (a frame without
 // FCS) or, in loopback (LOOP), into the receive frame buffer. Buffers chain
-// until ENP; each descriptor is handed back (OWN cleared) after its buffer.
-// A chain that runs into a descriptor not owned cuts the frame and turns
-// the transmitter off, with BUFF and UFLO in the last descriptor and TINT.
+// until ENP; each descriptor is handed back (OWN cleared) after its buffer,
+// once the next one of the chain has been read. A chain that runs into a
+// descriptor not owned cuts the frame and turns the transmitter off, with
+// BUFF and UFLO in the last descriptor, ERR and TINT. BABL when a frame
+// passes 1518 bytes; it is still sent whole.
 // A frame cut by that, STOP, a memory error or reset is dropped
 // (tx_abort); in loopback it ends there, without FCS. Internal
 // loopback with COLL fails the frame with a retry error (TMD3 RTRY), as the
@@ -39,7 +41,8 @@
 // last descriptor's RMD3; others are dropped. No owned descriptor: MISS and
 // the frame is dropped; the chain runs out: BUFF in the last descriptor.
 // While receiving is off (RXON 0, loopback, STOP) rx_* frames are taken and
-// dropped. reset_n low resets the chip.
+// dropped; STOP also drops the frame being received and one not yet in the
+// ring. reset_n low resets the chip.
 `default_nettype none
 
 module kmin_lance #(
@@ -103,7 +106,7 @@ module kmin_lance #(
   logic        init_req;       // initialisation asked for and not done
 
   // engine events, one clock each
-  logic        ev_idon, ev_tint, ev_rint, ev_miss, ev_merr, ev_txoff, ev_tdmd;
+  logic        ev_idon, ev_tint, ev_rint, ev_miss, ev_merr, ev_txoff, ev_tdmd, ev_babl;
   logic [15:0] mode;
 
   logic wr0, intr_s, err_s;
@@ -160,6 +163,7 @@ module kmin_lance #(
         end
       end
       if (ev_tint)  tint <= 1'b1;
+      if (ev_babl)  babl <= 1'b1;
       if (ev_rint)  rint <= 1'b1;
       if (ev_miss)  miss <= 1'b1;
       if (ev_tdmd)  tdmd <= 1'b0;
@@ -266,6 +270,10 @@ module kmin_lance #(
       skip_net <= 1'b0;
       wptr     <= 11'd0;
       fk       <= 2'd0;
+    end else if (wr0 && wd[2]) begin
+      // STOP: the rest of a network frame under way is dropped
+      wst      <= W_EMPTY;
+      skip_net <= (skip_net || w_net_byte || (wst == W_DATA && w_net)) && !(rx_valid && rx_ready && rx_last);
     end else begin
       if (w_drop) skip_net <= !rx_last;
       if (w_en && w_end) w_cut <= lb_abort;
@@ -316,7 +324,7 @@ module kmin_lance #(
   // ================================================================ engine
   typedef enum logic [4:0] {
     E_IDLE, E_INIT,
-    E_TX1, E_TX0, E_TX2, E_TXB, E_TXO, E_TXW1, E_TXW3, E_TXEND, E_TXABT, E_TXU1, E_TXU3,
+    E_TX1, E_TX0, E_TX2, E_TXB, E_TXO, E_TXW1, E_TXW3, E_TXEND, E_TXABT, E_TXU1, E_TXU3, E_TXN,
     E_RXA, E_RXD, E_RX1, E_RX0, E_RX2, E_RXB, E_RXN, E_RXW3, E_RXW1, E_RXEND
   } e_e;
 
@@ -336,6 +344,7 @@ module kmin_lance #(
   logic [23:0] bufa;
   logic [12:0] bcnt, cnt;
   logic        first, tx_open, chain, rx_err_buf, coll;
+  logic [10:0] tlen;
   logic [7:0]  obyte;
   logic        olast;
   logic [47:0] dst;
@@ -345,7 +354,7 @@ module kmin_lance #(
   logic        tx_kick, txon_q;
 
   logic [6:0]  rmask, tmask, nxp;
-  logic [23:0] iadr, rdesc, tdesc, ndesc, pdesc;
+  logic [23:0] iadr, rdesc, tdesc, ndesc, pdesc, tndesc;
   logic        loop, poll_due, ev_any, dst_match;
   logic [10:0] blen;
 
@@ -356,6 +365,7 @@ module kmin_lance #(
   assign rdesc = {rdra, 3'b000} + {14'd0, rxp, 3'b000};
   assign tdesc = {tdra, 3'b000} + {14'd0, txp, 3'b000};
   assign ndesc = {rdra, 3'b000} + {14'd0, nxp, 3'b000};
+  assign tndesc = {tdra, 3'b000} + {14'd0, (txp + 7'd1) & tmask, 3'b000};
   assign pdesc = {tdra, 3'b000} + {14'd0, (txp - 7'd1) & tmask, 3'b000};
   assign loop  = mode[M_LOOP];
 
@@ -371,7 +381,7 @@ module kmin_lance #(
   assign blen = rlen - rpos;
 
   always_ff @(posedge clk) begin
-    {ev_idon, ev_tint, ev_rint, ev_miss, ev_merr, ev_txoff, ev_tdmd} <= '0;
+    {ev_idon, ev_tint, ev_rint, ev_miss, ev_merr, ev_txoff, ev_tdmd, ev_babl} <= '0;
     rb_release <= 1'b0;
     if (!reset_n) begin
       est     <= E_IDLE;
@@ -426,6 +436,7 @@ module kmin_lance #(
               end else rb_release <= 1'b1;
             end else if (txon && (tdmd || tx_kick) && !(loop && wst != W_EMPTY)) begin
               est     <= E_TX1;
+              tlen    <= 11'd0;
               ev_tdmd <= tdmd;
               tx_kick <= 1'b0;
             end
@@ -464,15 +475,11 @@ module kmin_lance #(
             ph <= 1'b1; dma_req <= 1'b1; dma_we <= 1'b0; dma_buf <= 1'b0;
             dma_addr <= tdesc + 24'd2;
           end else if (dma_ack) begin
-            if (dma_rdata[15] || !chain) d1 <= dma_rdata;
-            if (dma_rdata[15]) est <= E_TX0;
-            else if (chain) begin
-              // the frame's chain ran out: underflow, reported in the last descriptor
-              est <= E_TXU3;
-            end else est <= E_IDLE;
+            d1  <= dma_rdata;
+            est <= dma_rdata[15] ? E_TX0 : E_IDLE;
           end
           E_TX0: if (!ph) begin
-            ph <= 1'b1; dma_req <= 1'b1; dma_addr <= tdesc;
+            ph <= 1'b1; dma_req <= 1'b1; dma_we <= 1'b0; dma_buf <= 1'b0; dma_addr <= tdesc;
           end else if (dma_ack) begin
             bufa <= {d1[7:0], dma_rdata};
             est  <= E_TX2;
@@ -497,7 +504,22 @@ module kmin_lance #(
           E_TXO: if (loop ? lb_ready : tx_ready) begin
             cnt     <= cnt + 13'd1;
             tx_open <= !olast;
-            est     <= cnt == bcnt - 13'd1 ? E_TXW1 : E_TXB;
+            if (tlen != 11'h7FF) tlen <= tlen + 11'd1;
+            if (tlen == 11'd1518) ev_babl <= 1'b1;
+            est     <= cnt != bcnt - 13'd1 ? E_TXB : d1[8] ? E_TXW1 : E_TXN;
+          end
+          // the chain's next descriptor, read before this one is handed back
+          E_TXN: if (!ph) begin
+            ph <= 1'b1; dma_req <= 1'b1; dma_we <= 1'b0; dma_buf <= 1'b0;
+            dma_addr <= tndesc + 24'd2;
+          end else if (dma_ack) begin
+            nd1 <= dma_rdata;
+            if (dma_rdata[15]) est <= E_TXW1;
+            else begin
+              // the chain ran out: underflow, reported in this descriptor
+              txp <= (txp + 7'd1) & tmask;
+              est <= E_TXU3;
+            end
           end
           E_TXW1: if (!ph) begin
             ph <= 1'b1; dma_req <= 1'b1; dma_we <= 1'b1; dma_buf <= 1'b0;
@@ -506,9 +528,9 @@ module kmin_lance #(
           end else if (dma_ack) begin
             if (coll || d1[8]) est <= E_TXEND;
             else begin
-              chain <= 1'b1;
-              txp   <= (txp + 7'd1) & tmask;
-              est   <= E_TX1;
+              txp <= (txp + 7'd1) & tmask;
+              d1  <= nd1;
+              est <= E_TX0;
             end
           end
           // a collision: TMD3 RTRY, then TMD1 with ERR
