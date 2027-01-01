@@ -1,7 +1,7 @@
 # DECstation for MiSTer
 
 One core that is a DECstation 2100, 3100, 5000/1xx or 5000/200, DEC's MIPS
-workstations of 1989 to 1992. It runs DEC's own ROMs, which you supply,
+workstations of 1989 to 1992. This release is a beta. It runs DEC's own ROMs, which you supply,
 Ultrix 4.5 with DECwindows and, on the 5000/200, DEC OSF/1 2.0. The
 5000s also run Windows NT 3.5.
 
@@ -270,11 +270,20 @@ alone; `scripts/decboot.py` serves BOOTP and TFTP there for
 ## Known limitations
 
 - Graphics: no MX, PX or PXG.
-- The FPGA is about 87% full, which leaves little room for more hardware.
+- The FPGA is about 91% full, which leaves little room for more hardware.
 - The stock Ultrix kernel doesn't configure the LoFi card ("not in
   tc_option data table"); it needs DEC's LoFi driver and AudioFile.
 - After a core reset the old picture stays until the PROM or Ultrix
   redraws.
+
+## Known issues
+
+- Change **SCSI 6 Disk/Tape** only with nothing mounted on S7: it takes
+  effect at once, not at the next reset.
+- Changing the time zone or mounting an NVRAM image sets the clock back to
+  the time the core was loaded.
+- Rare SCSI and DMA timing races remain, for example a 53C94 interrupt
+  raised in the same clock as its status read can be lost.
 
 ## Documentation
 
